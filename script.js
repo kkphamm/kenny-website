@@ -18,6 +18,7 @@ const App = {
         this.initActiveLinkObserver();
         this.initProjectReveal();
         this.initProjectCarousel();
+        this.initProjectDemo();
         this.initHeroCard();
         this.initGlowSurfaces();
         this.initPageSpotlight();
@@ -375,6 +376,38 @@ const App = {
         updateArrows();
     },
 
+    initProjectDemo() {
+        const demo = document.getElementById('keni-demo');
+        const toggle = document.getElementById('keni-demo-toggle');
+        if (!demo || !toggle) return;
+
+        const poster = demo.getAttribute('src');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let playing = !reducedMotion.matches;
+        let visible = false;
+        const update = () => {
+            const source = playing && visible && !document.hidden ? demo.dataset.loopSrc : poster;
+            if (demo.getAttribute('src') !== source) demo.src = source;
+            toggle.textContent = playing ? 'Pause demo' : 'Play demo';
+        };
+
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            update();
+        }).observe(demo);
+        document.addEventListener('visibilitychange', update);
+        reducedMotion.addEventListener('change', event => {
+            playing = !event.matches;
+            update();
+        });
+        toggle.addEventListener('click', () => {
+            playing = !playing;
+            update();
+        });
+        toggle.hidden = false;
+        update();
+    },
+
     initProjectReveal() {
         document.querySelectorAll('.project-tile').forEach(tile => {
             const toggle = () => {
@@ -383,10 +416,10 @@ const App = {
                 tile.classList.toggle('is-revealed', !expanded);
             };
             tile.addEventListener('click', event => {
-                if (!event.target.closest('a')) toggle();
+                if (!event.target.closest('a, button')) toggle();
             });
             tile.addEventListener('keydown', event => {
-                if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a')) {
+                if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a, button')) {
                     event.preventDefault();
                     toggle();
                 }

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#18181b" media="(min-width: 1280px)">
     <meta name="theme-color" content="#0d0d0f" media="(max-width: 1279px)">
     <title>Kenny Pham - Portfolio</title>
-    <meta name="description" content="Kenny Pham is an EECS student at UC Berkeley building agentic AI systems. This portfolio covers his work as an AI product development intern in Tokyo (with measured latency, security, and reliability gains), teaching, and projects spanning NeRF-based world generation, real-time AI interview assistants, and voice-controlled music assistants.">
+    <meta name="description" content="Kenny Pham is an EECS student at UC Berkeley building agentic AI systems. This portfolio covers his work as an AI product development intern in Tokyo (with measured latency, security, and reliability gains), teaching, and projects spanning NeRF-based world generation, real-time AI interview assistants, and native macOS voice assistants.">
     <link rel="canonical" href="https://kennypham.tech">
 
     <meta property="og:title" content="Kenny Pham - Portfolio">
@@ -280,6 +280,28 @@
                 <div class="projects-grid">
                     <article class="project-tile reveal" tabindex="0" aria-expanded="false">
                         <div class="project-tile-media">
+                            <img id="keni-demo" src="images_webp/keni-demo-poster.webp" data-loop-src="images/keni-demo.gif" alt="Keni opens IRDX in VS Code by voice, then shows the completed action in History." loading="lazy" width="704" height="528">
+                            <button type="button" id="keni-demo-toggle" class="project-demo-toggle" aria-controls="keni-demo" hidden>Play demo</button>
+                            <div class="project-tile-face">
+                                <h3>Keni — Local Voice Agent</h3>
+                            </div>
+                        </div>
+                        <div class="project-tile-disclosure">
+                            <div class="project-tile-disclosure-inner">
+                                <div class="project-tile-detail glow-surface">
+                                    <p class="tech-stack">SwiftUI, LiveKit, OpenAI Realtime, FastAPI, PostgreSQL | Nov 2026</p>
+                                    <ul>
+                                        <li>Built a <strong>native macOS voice assistant</strong> with a global push-to-talk shortcut and a live microphone indicator.</li>
+                                        <li>Streamed speech through <strong>LiveKit and OpenAI Realtime</strong> to run approved actions such as opening apps and the IRDX workspace.</li>
+                                        <li>Saved action outcomes in <strong>local PostgreSQL</strong> so the History tab can show them across restarts.</li>
+                                    </ul>
+                                    <p><a href="images/keni-demo.gif" target="_blank" rel="noopener">Play demo GIF</a></p>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="project-tile reveal" tabindex="0" aria-expanded="false">
+                        <div class="project-tile-media">
                             <img src="images_webp/worldcraft_demo.webp" alt="" loading="lazy" width="600" height="600">
                             <div class="project-tile-face">
                                 <h3><a href="https://worldcraft-org.github.io/worldcraft.github.io/" target="_blank" rel="noopener">WorldCraft</a></h3>
@@ -334,28 +356,6 @@
                                         <li>Built a real-time AI interview assistant that gives candidates <strong>live feedback</strong> during the conversation, streamed over <strong>low-latency WebRTC</strong> (LiveKit).</li>
                                         <li>Designed an asynchronous FastAPI backend that scores interviews with OpenAI models and handles <strong>concurrent sessions</strong> without blocking the live stream.</li>
                                     </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                    <article class="project-tile reveal" tabindex="0" aria-expanded="false">
-                        <div class="project-tile-media">
-                            <img src="images/spotify_demo.gif" alt="" loading="lazy" width="600" height="600">
-                            <div class="project-tile-face">
-                                <h3><a href="https://github.com/kkphamm/spotify-bot" target="_blank" rel="noopener">Spotify Bot (AI Music Assistant)</a></h3>
-                            </div>
-                        </div>
-                        <div class="project-tile-disclosure">
-                            <div class="project-tile-disclosure-inner">
-                                <div class="project-tile-detail glow-surface">
-                                    <p class="tech-stack">FastAPI, Spotipy, OpenAI (Whisper + GPT function calling), React, Electron, SQLAlchemy | Feb 2026</p>
-                                    <ul>
-                                        <li>Built a voice-controlled desktop app that turns plain-English requests ("play My Chill Mix") into Spotify playback, using <strong>Whisper</strong> transcription and <strong>GPT function calling</strong> as the intent engine.</li>
-                                        <li>Routes each request to one of <strong>4 playback modes</strong> (connected playlist, track, artist, or mood/genre) and starts playback on the user's active device.</li>
-                                        <li>Implemented <strong>OAuth 2.0</strong>, SQLAlchemy-backed playlist linking, and a keyword fallback so the app keeps working when the model API errors.</li>
-                                        <li>Shipped an Electron app with a <strong>global push-to-talk hotkey</strong> and floating voice visualizer that works while the app is in the background.</li>
-                                    </ul>
-                                    <p><a href="https://github.com/kkphamm/spotify-bot" target="_blank" rel="noopener">GitHub Repository</a></p>
                                 </div>
                             </div>
                         </div>
