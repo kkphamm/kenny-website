@@ -28,7 +28,6 @@ const App = {
         this.initProjectDemo();
         this.initHeroCard();
         this.initScreenshots();
-        this.initPageSpotlight();
         this.initNavHighlight();
         this.initSkillsFilter();
         this.initExpCards();
@@ -152,19 +151,37 @@ const App = {
             return;
         }
 
-        const pull = window.innerWidth >= 1280 && window.scrollY === 0 && document.getElementById('blob-companion');
-        if (pull) card.dispatchEvent(new Event('hero-card-pull'));
+        const companion = !location.hash && window.scrollY === 0 && document.getElementById('blob-companion');
         card.style.opacity = '1';
-        const entrance = card.animate(pull ? [
-            { opacity: 0, transform: 'translateY(-84px) rotate(-4deg) scale(0.97)', offset: 0 },
-            { opacity: 0, transform: 'translateY(-84px) rotate(-4deg) scale(0.97)', offset: 0.22 },
-            { opacity: 1, transform: 'translateY(-68px) rotate(-3deg) scale(0.98)', offset: 0.38, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-            { opacity: 1, transform: 'translateY(8px) rotate(1deg) scale(1)', offset: 0.76 },
-            { opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' },
-        ] : [
-            { opacity: 0, transform: 'translateY(24px) scale(0.94)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' },
-        ], { duration: pull ? 1000 : 600, easing: pull ? 'linear' : 'cubic-bezier(0.16, 1, 0.3, 1)' });
+        let entrance;
+        if (companion) {
+            card.dispatchEvent(new Event('hero-card-pull'));
+            // Keep the bottom edge attached to Blob through the wind-up, pull and release.
+            const beats = [
+                [0, -86, 76, -3, 0],
+                [.18, -98, 76, -3, 0],
+                [.31, -106, 60, -3, 1],
+                [.7, 7, -2, .6, 1],
+                [.86, -2, 1, -.2, 1],
+                [1, 0, 0, 0, 1],
+            ];
+            const timing = { duration: 1100 };
+            const pull = beats.map(([offset, y]) => ({
+                offset, translate: `0 ${y}px`,
+                easing: offset === .31 ? 'cubic-bezier(.22,.72,.24,1)' : 'ease-in-out',
+            }));
+            companion.animate(pull, timing);
+            entrance = card.animate(beats.map(([, , tilt, twist, opacity], i) => ({
+                ...pull[i], opacity,
+                transformOrigin: 'calc(50% - 110px) bottom',
+                transform: `perspective(1000px) rotateX(${tilt}deg) rotateZ(${twist}deg)`,
+            })), timing);
+        } else {
+            entrance = card.animate([
+                { opacity: 0, transform: 'translateY(24px) scale(0.94)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)' },
+            ], { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+        }
         entrance.finished.then(announce, announce);
     },
 
@@ -294,14 +311,6 @@ const App = {
             card.style.setProperty('--shadow-x', '0px');
             card.style.setProperty('--shadow-y', '0px');
         });
-    },
-
-    initPageSpotlight() {
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        window.addEventListener('pointermove', e => {
-            document.body.style.setProperty('--cursor-x', `${e.clientX}px`);
-            document.body.style.setProperty('--cursor-y', `${e.clientY}px`);
-        }, { passive: true });
     },
 
     // Skills filter — the same sliding-highlight "animated tabs" interaction

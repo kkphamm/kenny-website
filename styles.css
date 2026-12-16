@@ -10,7 +10,6 @@
     color-scheme: dark;
     /* --- Restrained color system --- */
     --bg: #18181b;
-    --page-spotlight: rgba(173, 197, 255, 0.09);
     --hero-light: rgba(91, 134, 219, 0.13);
     --bg-elevated: #18181b;
     --text-primary: #f2f1ee;
@@ -75,7 +74,6 @@
     color-scheme: light;
     --bg: #f6f4ef;
     --bg-elevated: #fff;
-    --page-spotlight: rgba(79, 127, 211, 0.08);
     --hero-light: rgba(157, 193, 248, 0.33);
     --text-primary: #182b45;
     --text-secondary: #45546c;
@@ -120,8 +118,8 @@
     pointer-events: none;
 }
 #blob-track {
-    z-index: 39;
-    width: 100vw;
+    width: 0;
+    height: 0;
     visibility: hidden;
 }
 .blob-light {
@@ -157,7 +155,6 @@
     background: #e4d5c4;
     color: #202633;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), 0 0 0 3px rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(12px);
     font: 600 0.82rem/1 var(--font-label);
     white-space: nowrap;
     pointer-events: none;
@@ -199,32 +196,31 @@
 #blob-companion.is-pulling { pointer-events: none; }
 #blob-companion.is-pulling .blob-visual {
     transform-origin: center bottom;
-    animation: blob-card-pull 1s linear;
+    animation: blob-card-pull 1.1s ease-in-out;
 }
-#blob-companion.is-pulling .blob-visual::after {
+#blob-companion.is-pulling::before {
     content: '';
     position: absolute;
-    top: 78%;
-    left: 50%;
-    width: 2px;
-    height: 30px;
-    background: #e4d5c4;
-    border-radius: 2px;
+    left: calc(50% - 6px);
+    bottom: 70%;
+    height: 42px;
+    width: 12px;
+    background: linear-gradient(90deg, #17366a 20%, #f4ca76 20% 30%, #17366a 30% 70%, #f4ca76 70% 80%, #17366a 80%);
+    border-radius: 0 0 6px 6px;
     transform-origin: top;
-    opacity: 0;
-    animation: blob-card-tether 1s linear;
+    animation: blob-card-tether 1.1s ease-in-out both;
 }
 @keyframes blob-card-tether {
-    0%, 22%, 100% { opacity: 0; transform: scaleY(0.4); }
-    30%, 70% { opacity: 0.7; transform: scaleY(1); }
+    0%, 18%, 84%, 100% { opacity: 0; transform: scaleY(0); }
+    31%, 68% { opacity: 1; transform: scaleY(1); }
 }
 @keyframes blob-card-pull {
-    0% { opacity: 0; transform: translateY(-72px) scale(0.6); }
-    15% { opacity: 1; transform: translateY(-88px) scale(1.06, 0.9) rotate(-7deg); }
-    26% { transform: translateY(-96px) scale(0.84, 1.12) rotate(-9deg); }
-    38% { transform: translateY(-64px) scale(0.84, 1.12) rotate(-5deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-    76% { transform: translateY(12px) scale(1.08, 0.9) rotate(4deg); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
+    0% { opacity: 0; transform: translateY(24px) scale(.65); }
+    18% { opacity: 1; transform: rotate(-7deg); }
+    31% { transform: scale(.92, 1.1) rotate(-5deg); }
+    70% { transform: scale(1.13, .86) rotate(4deg); }
+    85% { transform: translateY(-6px) scale(.97, 1.04); }
+    100% { transform: none; }
 }
 @keyframes blob-hover-shadow {
     0%, 100% { transform: translate(-50%, -50%) translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--sscale, 1)) scale(1); }
@@ -242,18 +238,18 @@
 }
 #blob-shadow.is-hovered { animation: blob-hover-shadow 0.55s ease-in-out infinite; }
 #blob-shadow.is-celebrating { animation: blob-hover-shadow 0.55s ease-in-out; }
-#blob-shadow.is-pulling { animation: blob-pull-shadow 1s ease-out; }
+#blob-shadow.is-pulling { animation: blob-pull-shadow 1.1s ease-out; }
 @keyframes blob-pull-shadow {
-    0%, 38% { opacity: 0; }
+    0%, 45% { opacity: 0; }
     100% { opacity: var(--sopacity, 0.8); }
 }
 @media (max-width: 1279px) {
-    #blob-companion, #blob-shadow, #blob-track, .blob-light { display: none; }
+    #blob-companion, #blob-shadow, .blob-light { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .blob-light { display: none; }
     .blob-visual.is-hovered, #blob-shadow.is-hovered, .blob-message.is-typing span::after,
-    #blob-companion.is-pulling .blob-visual, #blob-companion.is-pulling .blob-visual::after,
+    #blob-companion.is-pulling .blob-visual, #blob-companion.is-pulling::before,
     #blob-shadow.is-pulling { animation: none; }
 }
 
@@ -281,12 +277,6 @@ body {
     color: var(--text-primary);
     background: var(--bg);
     min-height: 100vh;
-}
-@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
-    body {
-        background-image: radial-gradient(circle 175px at var(--cursor-x, -1000px) var(--cursor-y, -1000px), var(--page-spotlight), transparent 75%);
-        background-attachment: fixed;
-    }
 }
 @media (max-width: 1279px) {
     body {

@@ -47,8 +47,10 @@
             ctx.globalAlpha = (4 - d) / 3.3;
             ctx.lineWidth = .009 + i % 4 * .004;
             ctx.beginPath();
-            ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
-            ctx.lineTo(Math.cos(a) * (d + .02 * (i % 12)), Math.sin(a) * (d + .02 * (i % 12)));
+            const dx = Math.cos(a), dy = Math.sin(a);
+            const tip = d + .02 * (i % 12);
+            ctx.moveTo(dx * d, dy * d);
+            ctx.lineTo(dx * tip, dy * tip);
             ctx.stroke();
         }
         ctx.globalAlpha = 1;
@@ -261,15 +263,16 @@
         ctx.restore();
     }
 
+    const stars = [];
     function paint(t) {
-        stage.style.opacity = step(0, .55, t);
-        showCaption(t);
         const {clientWidth: w, clientHeight: h} = canvas;
         const density = Math.min(devicePixelRatio, 1.75, 2200 / Math.max(w, h));
         if (canvas.width !== Math.round(w * density) || canvas.height !== Math.round(h * density)) {
             canvas.width = Math.round(w * density);
             canvas.height = Math.round(h * density);
         }
+        stage.style.opacity = step(0, .55, t);
+        showCaption(t);
         ctx.resetTransform();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const scale = Math.min(w / 760, h / 620) * density;
@@ -290,10 +293,9 @@
 
         glow(0, 0, 540, '#20397699');
         ctx.fillStyle = '#fff6d5';
-        for (let i = 0; i < 200; i++) {
-            const x = Math.sin(i * 17) * spread / 2, y = Math.cos(i * 35) * spread / 2;
+        for (const {i, x, y} of stars) {
             ctx.globalAlpha = .48 + .35 * Math.sin(i + t * 3);
-            ctx.fillRect(x, y - t * (i % 8), 1 + i % 2, 1 + i % 2);
+            ctx.fillRect(x * spread, y * spread - t * (i % 8), 1 + i % 2, 1 + i % 2);
         }
         ctx.globalAlpha = 1;
         if (t >= 13.18) {
@@ -436,6 +438,9 @@
     tower.addEventListener('click', () => {
         stage.style.opacity = '0';
         stage.showModal();
+        for (let i = 0; i < 200; i++) {
+            stars.push({i, x: Math.sin(i * 17) / 2, y: Math.cos(i * 35) / 2});
+        }
         stage.querySelector('button').onclick = reload;
         stage.oncancel = event => { event.preventDefault(); reload(); };
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
