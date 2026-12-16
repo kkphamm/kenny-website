@@ -88,11 +88,17 @@ function distanceAtY(y) {
 
 function targetDistance() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    // Horizontal stretches have many points at the same height.
+    if (window.scrollY <= 0) return 0;
+    if (window.scrollY >= maxScroll - 1) return routeLength;
+    const progress = window.scrollY / maxScroll;
     return distanceAtY(startY + (endY - startY) * progress);
 }
 
 function buildRoute() {
+    // Keep the pet in the margins on phones and tablets.
+    const compact = window.innerWidth < 1000;
+    const margin = compact ? 20 : 38;
     const docHeight = document.documentElement.scrollHeight;
     const footerRect = footerCopy.getBoundingClientRect();
     const heroRect = document.getElementById("hero-card").getBoundingClientRect();
@@ -103,24 +109,24 @@ function buildRoute() {
             bottom: rect.bottom + window.scrollY,
             contentTop: content.top + window.scrollY,
             contentBottom: content.bottom + window.scrollY,
-            left: Math.max(38, content.left - 50),
-            right: Math.min(window.innerWidth - 38, content.right + 50),
+            left: Math.max(margin, content.left - 50),
+            right: Math.min(window.innerWidth - margin, content.right + 50),
         };
     });
     startY = bounds[0].contentTop - 40; // 30px blob radius plus a 10px gap above the card
     endY = footerRect.top + footerRect.height / 2 + window.scrollY;
-    const endX = footerRect.right + 50;
+    const endX = footerRect.right + (compact ? 22 : 50);
     let side = 1;
     bounds[0].lane = bounds[0].right;
-    let path = `M${(heroRect.left + heroRect.right) / 2 - 30} ${startY} L${bounds[0].lane} ${startY}`;
+    let path = `M${(heroRect.left + heroRect.right) / 2 - (compact ? 0 : 30)} ${startY} L${bounds[0].lane} ${startY}`;
 
     for (let i = 0; i < bounds.length; i++) {
         const current = bounds[i];
         const enterY = current.enterY ?? startY;
         const leaveY = Math.max(current.contentBottom + 40, enterY + 40);
         const outward = i === 0 ? current.lane : side === 1
-            ? Math.min(window.innerWidth - 38, current.lane + routeChoices[i].bulge * 70)
-            : Math.max(38, current.lane - routeChoices[i].bulge * 70);
+            ? Math.min(window.innerWidth - margin, current.lane + routeChoices[i].bulge * 70)
+            : Math.max(margin, current.lane - routeChoices[i].bulge * 70);
         path += ` Q${outward} ${(enterY + leaveY) / 2} ${current.lane} ${leaveY}`;
         if (i === bounds.length - 1) break;
 
@@ -139,7 +145,7 @@ function buildRoute() {
         next.enterY = toY;
     }
     const last = bounds.at(-1);
-    const approachY = endY - 48;
+    const approachY = endY - 42;
     path += ` Q${last.lane} ${approachY} ${endX} ${approachY} L${endX} ${endY}`;
     track.style.height = `${docHeight}px`;
     track.setAttribute("viewBox", `0 0 ${window.innerWidth} ${docHeight}`);
@@ -241,10 +247,14 @@ function render(moving = false) {
         dot.style.setProperty("--lopacity", String(moving && !hovering ? 0.85 - k * 0.25 : 0));
     }
     if (shown && !introDone) {
-        if (moving || settling || remaining > 0) pauseIntro();
+        if (window.scrollY > 0) {
+            pauseIntro();
+            clearInterval(introTyping);
+            introDone = true;
+        } else if (moving || settling || remaining > 0) pauseIntro();
         else if (message.hidden) showIntro();
     }
-    const atEnd = shown && !moving && !settling && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight && distance >= routeLength - 1 && message.hidden;
+    const atEnd = shown && !moving && !settling && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 1 && distance >= routeLength - 1 && message.hidden;
     if (moving || !atEnd) resetEnd();
     if (atEnd && !endState) startEnd();
 }
@@ -253,7 +263,7 @@ function rebuild() {
     if (pulling) return;
     const progress = routeLength ? distance / routeLength : null;
     buildRoute();
-    distance = progress === null ? targetDistance() : progress * routeLength;
+    distance = reduced || progress === null || window.scrollY === 0 ? targetDistance() : progress * routeLength;
     render();
 }
 
@@ -263,7 +273,7 @@ function frame(now) {
     if (!hovering) {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
         // ponytail: Reroute at shared endpoints; mid-route switches would need a seamless splice.
-        const atEnd = distance >= routeLength - 1 && dir > 0 && window.scrollY < maxScroll;
+        const atEnd = distance >= routeLength - 1 && dir > 0 && window.scrollY < maxScroll - 1;
         const atStart = distance <= 1 && dir < 0 && window.scrollY > 0;
         if (atEnd || atStart) {
             chooseRoute();
@@ -275,7 +285,9 @@ function frame(now) {
     if (!hovering) {
         const delta = targetDistance() - distance;
         if (delta !== 0) dir = delta > 0 ? 1 : -1;
-        distance += Math.max(-SPEED * dt, Math.min(SPEED * dt, delta));
+        // Keep up with big navigation jumps, easing back to the original hop speed.
+        const step = Math.max(SPEED, Math.abs(delta) * 3) * dt;
+        distance += Math.max(-step, Math.min(step, delta));
     }
     const moving = distance !== previous;
     if (moving) landingProgress = 0;
@@ -372,7 +384,7 @@ if (!footerCopy || sections.some((section, i) => !section || !(i ? section.query
             settleTimer = setTimeout(() => render(), 200);
         });
     } else {
-        blob.addEventListener("pointerenter", () => { hovering = true; blobVisual.classList.add("is-hovered"); shadow.classList.add("is-hovered"); });
+        blob.addEventListener("pointerenter", event => { if (event.pointerType === "touch") return; hovering = true; blobVisual.classList.add("is-hovered"); shadow.classList.add("is-hovered"); });
         blob.addEventListener("pointerleave", () => { hovering = false; blobVisual.classList.remove("is-hovered"); shadow.classList.remove("is-hovered"); });
     }
 }

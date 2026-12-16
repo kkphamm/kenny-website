@@ -9,23 +9,57 @@ const App = {
 
     init() {
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-        window.scrollTo(0, 0);
+        if (!location.hash) window.scrollTo(0, 0);
         const yearEl = document.getElementById('copyright-year');
         if (yearEl) yearEl.textContent = new Date().getFullYear();
-        this.animateName();
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) {
+            document.getElementById('name-display').classList.add('is-collapsed');
+            this.elems.logo.classList.add('is-ready');
+            this.elems.sideNavLinks.classList.add('is-ready');
+            this.animateHeroCard();
+        } else {
+            document.querySelector('.hero-card').inert = true;
+            this.animateName();
+        }
+        this.initTheme();
         this.setupEventListeners();
         this.initScrollReveal();
         this.initActiveLinkObserver();
-        this.initProjectReveal();
-        this.initProjectCarousel();
         this.initProjectDemo();
         this.initHeroCard();
-        this.initGlowSurfaces();
+        this.initScreenshots();
         this.initPageSpotlight();
-        this.initMagnetic('.social-link', 8);
         this.initNavHighlight();
         this.initSkillsFilter();
         this.initExpCards();
+    },
+
+    initTheme() {
+        const root = document.documentElement;
+        const button = document.getElementById('theme-toggle');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+        button.hidden = false;
+        button.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+
+        const switchTheme = () => {
+            const light = root.dataset.theme !== 'light';
+            root.dataset.theme = light ? 'light' : 'dark';
+            button.setAttribute('aria-pressed', String(light));
+            meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+            try { sessionStorage.setItem(themeKey, root.dataset.theme); }
+            catch { /* The switch still works for this page. */ }
+        };
+
+        button.addEventListener('click', () => {
+            if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                switchTheme();
+                return;
+            }
+            const rect = button.getBoundingClientRect();
+            root.style.setProperty('--theme-origin', `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px`);
+            document.startViewTransition(switchTheme);
+        });
     },
 
     animateName() {
@@ -48,7 +82,7 @@ const App = {
         // Let the settled name sit for a beat before it swooshes into the
         // corner logo, then bring in the rest of the site right behind it.
         const lettersSettleAt = text.length * 70 + 700;
-        const restBeat = 900;
+        const restBeat = 130;
         setTimeout(() => this.swooshNameToLogo(), lettersSettleAt + restBeat);
     },
 
@@ -94,7 +128,7 @@ const App = {
             { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0 },
         ], { duration: 1300, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
 
-        setTimeout(revealRest, 650);
+        setTimeout(revealRest, 320);
 
         // Collapse the layout space only after the fly finishes (name is
         // already invisible by then) — collapsing earlier would clip the
@@ -108,7 +142,10 @@ const App = {
     animateHeroCard() {
         const card = document.getElementById('hero-card');
         if (!card) return;
-        const announce = () => card.dispatchEvent(new Event('hero-card-reveal'));
+        const announce = () => {
+            card.inert = false;
+            card.dispatchEvent(new Event('hero-card-reveal'));
+        };
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) {
             card.style.opacity = '1';
             announce();
@@ -143,12 +180,6 @@ const App = {
             return;
         }
 
-        targets.forEach(el => {
-            const siblings = Array.from(el.parentElement.querySelectorAll(':scope > .reveal'));
-            const i = siblings.indexOf(el);
-            el.style.transitionDelay = `${Math.min(i, 8) * 50}ms`;
-        });
-
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -156,7 +187,7 @@ const App = {
                     observer.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.2 });
+        }, { threshold: 0.05 });
 
         targets.forEach(el => observer.observe(el));
     },
@@ -164,16 +195,19 @@ const App = {
     // Highlights the nav link for whichever section currently occupies the
     // middle band of the viewport, and slides the highlight to match.
     initActiveLinkObserver() {
-        const sections = document.querySelectorAll('#main-content section[id]');
+        const sections = document.querySelectorAll('#hero-section, #main-content section[id]');
         const navLinks = document.querySelectorAll('#side-nav a');
         if (!sections.length || !('IntersectionObserver' in window)) return;
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
+                    if (entry.target === this.elems.hero) this.elems.thumb.classList.remove('is-visible');
                     navLinks.forEach(a => {
                         const active = a.getAttribute('href') === `#${entry.target.id}`;
                         a.classList.toggle('active', active);
+                        if (active) a.setAttribute('aria-current', 'location');
+                        else a.removeAttribute('aria-current');
                         // Only reposition the shared highlight if the user isn't
                         // currently hovering the nav — a hover preview shouldn't
                         // get yanked away by scroll-driven section changes.
@@ -262,47 +296,12 @@ const App = {
         });
     },
 
-    // Same pointer-tracked --mx/--my sheen as the hero card (see initHeroCard),
-    // generalized to any .glow-surface element — Contact/Projects cards pick
-    // up the same premium-glass cue instead of a bespoke one-off effect.
-    initGlowSurfaces() {
-        if (window.matchMedia('(hover: none)').matches) return;
-        document.querySelectorAll('.glow-surface').forEach(el => {
-            el.addEventListener('pointermove', (e) => {
-                const r = el.getBoundingClientRect();
-                el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-                el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
-            });
-        });
-    },
-
     initPageSpotlight() {
         if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         window.addEventListener('pointermove', e => {
             document.body.style.setProperty('--cursor-x', `${e.clientX}px`);
             document.body.style.setProperty('--cursor-y', `${e.clientY}px`);
         }, { passive: true });
-    },
-
-    // Motion Primitives' signature "magnetic" hover: the element nudges a
-    // few px toward the cursor and springs back on leave.
-    initMagnetic(selector, strength = 10) {
-        if (window.matchMedia('(hover: none)').matches ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-        import('https://cdn.jsdelivr.net/npm/motion@11/+esm').then(({ animate }) => {
-            document.querySelectorAll(selector).forEach(el => {
-                el.addEventListener('pointermove', (e) => {
-                    const r = el.getBoundingClientRect();
-                    const x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
-                    const y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
-                    animate(el, { x: x * strength, y: y * strength }, { type: 'spring', stiffness: 300, damping: 20 });
-                });
-                el.addEventListener('pointerleave', () => {
-                    animate(el, { x: 0, y: 0 }, { type: 'spring', stiffness: 300, damping: 20 });
-                });
-            });
-        }).catch(() => {});
     },
 
     // Skills filter — the same sliding-highlight "animated tabs" interaction
@@ -319,14 +318,19 @@ const App = {
 
         const moveFilterThumb = (btn) => {
             if (!thumb || !btn) return;
-            thumb.style.transform = `translateX(${btn.offsetLeft}px)`;
+            thumb.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+            thumb.style.height = `${btn.offsetHeight}px`;
             thumb.style.width = `${btn.offsetWidth}px`;
             thumb.classList.add('is-visible');
         };
 
         buttons.forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.classList.contains('is-active')));
             btn.addEventListener('click', () => {
-                buttons.forEach(b => b.classList.toggle('is-active', b === btn));
+                buttons.forEach(b => {
+                    b.classList.toggle('is-active', b === btn);
+                    b.setAttribute('aria-pressed', String(b === btn));
+                });
                 moveFilterThumb(btn);
                 const category = btn.dataset.filter;
                 chips.forEach(chip => {
@@ -335,110 +339,109 @@ const App = {
             });
         });
 
-        moveFilterThumb(filter.querySelector('button.is-active'));
+        const align = () => moveFilterThumb(filter.querySelector('button.is-active'));
+        if (window.ResizeObserver) new ResizeObserver(align).observe(filter);
+        document.fonts.ready.then(align);
+        align();
     },
 
-    // Experience role cards: click-to-expand disclosure, reusing the same
-    // 0fr->1fr spring pattern as the project tiles (see .exp-card-disclosure
-    // in styles.css) but click-only — no hover-expand, since these hold
-    // denser text that shouldn't pop open from a passing cursor.
     initExpCards() {
         document.querySelectorAll('.exp-card-toggle').forEach(btn => {
+            const panel = document.getElementById(btn.getAttribute('aria-controls'));
+            panel.inert = btn.getAttribute('aria-expanded') !== 'true';
             btn.addEventListener('click', () => {
                 const card = btn.closest('.exp-card');
                 const expanded = btn.getAttribute('aria-expanded') === 'true';
                 btn.setAttribute('aria-expanded', String(!expanded));
                 card.classList.toggle('is-open', !expanded);
+                panel.inert = expanded;
             });
         });
     },
 
-    initProjectCarousel() {
-        const track = document.querySelector('.projects-grid');
-        const prev = document.querySelector('.carousel-arrow-prev');
-        const next = document.querySelector('.carousel-arrow-next');
-        if (!track || !prev || !next) return;
-
-        const scrollByTile = dir => {
-            const tile = track.querySelector('.project-tile');
-            if (!tile) return;
-            track.scrollBy({ left: dir * (tile.getBoundingClientRect().width + 24), behavior: 'smooth' });
+    initScreenshots() {
+        const viewer = document.getElementById('screenshot');
+        if (!viewer?.showModal) return;
+        const image = new Image();
+        const zoom = viewer.querySelector('#screenshot-zoom');
+        const error = viewer.querySelector('p');
+        const fit = enlarged => {
+            viewer.classList.toggle('enlarged', enlarged);
+            zoom.textContent = enlarged ? 'Fit' : 'Zoom in';
         };
-        prev.addEventListener('click', () => scrollByTile(-1));
-        next.addEventListener('click', () => scrollByTile(1));
-
-        const updateArrows = () => {
-            prev.disabled = track.scrollLeft <= 4;
-            next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
-        };
-        track.addEventListener('scroll', updateArrows);
-        window.addEventListener('resize', updateArrows);
-        updateArrows();
+        zoom.addEventListener('click', () => fit(!viewer.classList.contains('enlarged')));
+        image.addEventListener('error', () => {
+            image.hidden = zoom.hidden = true;
+            error.hidden = false;
+        });
+        document.querySelectorAll('.project-actions [data-preview]').forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                viewer.querySelector('h2').textContent = link.closest('.project').querySelector('summary strong').textContent;
+                fit(false);
+                error.hidden = true;
+                image.hidden = zoom.hidden = false;
+                image.alt = link.dataset.preview;
+                image.src = link.href;
+                viewer.querySelector('div').append(image);
+                viewer.showModal();
+            });
+        });
     },
 
     initProjectDemo() {
         const demo = document.getElementById('keni-demo');
         const toggle = document.getElementById('keni-demo-toggle');
-        if (!demo || !toggle) return;
+        const project = demo?.closest('details');
+        const clip = document.getElementById('keni-clip');
+        if (!toggle || !clip || !project || !('IntersectionObserver' in window)) return;
 
-        const poster = demo.getAttribute('src');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        let playing = !reducedMotion.matches;
         let visible = false;
-        const update = () => {
-            const source = playing && visible && !document.hidden ? demo.dataset.loopSrc : poster;
-            if (demo.getAttribute('src') !== source) demo.src = source;
-            toggle.textContent = playing ? 'Pause demo' : 'Play demo';
+        const updateSource = () => {
+            const playing = !demo.hidden && visible && !document.hidden;
+            if (playing && !demo.firstChild) demo.append(clip.content.cloneNode(true));
+            if (!playing) demo.replaceChildren();
         };
-
+        const showDemo = playing => {
+            demo.hidden = !playing;
+            updateSource();
+            toggle.textContent = playing ? 'Stop demo' : 'Play demo';
+            toggle.setAttribute('aria-expanded', String(playing));
+        };
         new IntersectionObserver(([entry]) => {
             visible = entry.isIntersecting;
-            update();
+            updateSource();
         }).observe(demo);
-        document.addEventListener('visibilitychange', update);
-        reducedMotion.addEventListener('change', event => {
-            playing = !event.matches;
-            update();
-        });
-        toggle.addEventListener('click', () => {
-            playing = !playing;
-            update();
-        });
+        document.addEventListener('visibilitychange', updateSource);
         toggle.hidden = false;
-        update();
-    },
-
-    initProjectReveal() {
-        document.querySelectorAll('.project-tile').forEach(tile => {
-            const toggle = () => {
-                const expanded = tile.getAttribute('aria-expanded') === 'true';
-                tile.setAttribute('aria-expanded', String(!expanded));
-                tile.classList.toggle('is-revealed', !expanded);
-            };
-            tile.addEventListener('click', event => {
-                if (!event.target.closest('a, button')) toggle();
-            });
-            tile.addEventListener('keydown', event => {
-                if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('a, button')) {
-                    event.preventDefault();
-                    toggle();
-                }
-            });
+        toggle.addEventListener('click', () => {
+            showDemo(demo.hidden);
+            if (!demo.hidden) demo.scrollIntoView({ block: 'nearest' });
         });
+        project.addEventListener('toggle', () => {
+            if (!project.open) showDemo(false);
+        });
+        demo.addEventListener('error', () => {
+            showDemo(false);
+            toggle.textContent = 'Retry demo';
+        }, true);
     },
 
     setupEventListeners() {
         document.querySelectorAll('#side-nav a').forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const target = document.getElementById(link.getAttribute('href').substring(1));
-                target?.scrollIntoView({ behavior: 'smooth' });
+            link.addEventListener('click', () => {
                 this.elems.sideNavLinks.classList.remove('active');
                 this.elems.hamburger.classList.remove('active');
                 this.elems.hamburger.setAttribute('aria-expanded', 'false');
             });
         });
 
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && this.elems.hamburger.classList.contains('active')) {
+                this.elems.hamburger.click();
+                this.elems.hamburger.focus();
+            }
+        });
         this.elems.hamburger.addEventListener('click', () => {
             const isActive = this.elems.hamburger.classList.toggle('active');
             this.elems.sideNavLinks.classList.toggle('active', isActive);

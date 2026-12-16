@@ -10,16 +10,18 @@
     color-scheme: dark;
     /* --- Restrained color system --- */
     --bg: #18181b;
-    --page-spotlight: rgba(255, 255, 255, 0.14);
+    --page-spotlight: rgba(173, 197, 255, 0.09);
+    --hero-light: rgba(91, 134, 219, 0.13);
     --bg-elevated: #18181b;
     --text-primary: #f2f1ee;
-    --text-secondary: #a1a1aa;
+    --text-secondary: #bcbcc6;
+    --link: #93c5fd;
     --border: #2c2c30;
     --accent: #3b82f6;
     --accent-hover: #60a5fa;
     /* Translucent counterpart of --bg-elevated for the glass-card treatment
        (same blur/saturate recipe as .hero-card-face). */
-    --card-glass-bg: rgba(24, 24, 27, 0.55);
+    --card-glass-bg: rgba(31, 31, 36, 0.84);
     --card-glass-border: rgba(255, 255, 255, 0.14);
     /* Glass-card depth: bright inset edge top-left, dark inset edge bottom-right,
        stacked on --shadow-card so the card reads as a beveled slab, not a flat tint. */
@@ -69,13 +71,43 @@
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f6f4ef;
+    --bg-elevated: #fff;
+    --page-spotlight: rgba(79, 127, 211, 0.08);
+    --hero-light: rgba(157, 193, 248, 0.33);
+    --text-primary: #182b45;
+    --text-secondary: #45546c;
+    --link: #154e9e;
+    --border: #c6cfdb;
+    --accent: #205abd;
+    --accent-hover: #184da4;
+    --card-glass-bg: rgba(255, 255, 255, 0.86);
+    --card-glass-border: rgba(27, 54, 87, 0.15);
+    --glass-depth: inset 0 1px 0 white;
+    --shadow-card: 0 16px 42px -24px rgba(24, 47, 88, 0.24);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root), ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+    }
+    ::view-transition-new(root) { animation: daylight 650ms cubic-bezier(.45, 0, .15, 1) both; }
+    @keyframes daylight {
+        from { clip-path: circle(0 at var(--theme-origin)); }
+        to { clip-path: circle(145vmax at var(--theme-origin)); }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    html:root { scroll-behavior: auto; }
+    .hero-card-inner, .hero-card-face, .side-nav-thumb { transition: none !important; }
     #name-display span { animation: none !important; }
     #name-display span { opacity: 1 !important; transform: none !important; }
     #name-display { transition: none !important; }
     .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .project-tile-disclosure { transition: none !important; }
-    .project-tile-detail { transition: none !important; }
     .hero-card-border-trail::before { animation: none !important; display: none !important; }
     .hero-card.is-flipping { animation: none !important; }
 }
@@ -259,11 +291,15 @@ body {
 @media (max-width: 1279px) {
     body {
         background-color: #0d0d0f;
-        background-image: linear-gradient(180deg, rgba(8, 8, 10, 0.18), rgba(8, 8, 10, 0.6)), url("images/web_bkg.jpg");
+        background-image: linear-gradient(180deg, rgba(8, 8, 10, 0.38), rgba(8, 8, 10, 0.69)), url("images/web_bkg.jpg");
         background-position: center;
         background-size: cover;
         background-attachment: fixed;
         background-repeat: no-repeat;
+    }
+    [data-theme="light"] body {
+        background-color: var(--bg);
+        background-image: linear-gradient(#f6f4efef, #f6f4efc9), url("images/web_bkg.jpg");
     }
 }
 
@@ -310,6 +346,7 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 
 /* ============ Hero ============ */
 #hero-center {
+    background: radial-gradient(ellipse min(52rem, 70vw) 52% at 50% 48%, var(--hero-light), transparent);
     position: relative;
     z-index: 2;
     min-height: 100svh;
@@ -334,7 +371,7 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 #name-display.is-collapsed { grid-template-rows: 0fr; }
 /* overflow:hidden on the grid item (not the container) is what lets the
    0fr row actually reach zero — otherwise its auto min-height clamps to
-   content size, same trick as .project-tile-disclosure-inner below. */
+   content size. */
 #name-display .name-letters { display: inline; overflow: hidden; }
 #name-display .name-letters span {
     display: inline-block; opacity: 0; transform: translateY(-20px); margin: 0 var(--sp-1);
@@ -608,6 +645,8 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 .hero-card-front .hero-card-flip svg { width: 16px; height: 16px; flex: none; }
 
 @media (max-width: 640px) {
+    #hero-center { padding-inline: 4vw; }
+    .hero-card-inner { aspect-ratio: auto; min-height: 18rem; }
     .hero-card-front { grid-template-columns: 96px minmax(0, 1fr); }
     .hero-card-body { padding: var(--sp-3); gap: var(--sp-2); }
     .hero-card-name { font-size: 1.61rem; }
@@ -615,6 +654,10 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
     .hero-card-line { font-size: 0.99rem; }
     .hero-card-chat { font-size: 0.94rem; }
     .hero-card-front .hero-card-foot { padding-top: var(--sp-2); }
+    .hero-card-links a:is(:hover, :focus-visible) .handle { display: none; }
+    .hero-card-links a { width: 42px; height: 42px; }
+    .hero-card-connect { flex-wrap: wrap; }
+    .hero-card-front .hero-card-flip { min-height: 40px; }
 }
 
 /* The back face is only reachable via the flip button, so keep it out of the
@@ -623,14 +666,13 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 .hero-card:not(.is-flipped) .hero-card-back,
 .hero-card.is-flipped .hero-card-front { visibility: hidden; }
 
-/* ============ Logo — "KP" expands to "Kenny Pham" on hover, same
-   grid-template-columns 0fr->1fr disclosure trick used by project tiles ============ */
+/* ============ Logo — "KP" expands to "Kenny Pham" on hover ============ */
 #site-logo {
     position: fixed; top: var(--sp-4); left: var(--sp-4); z-index: 1000;
     display: flex; align-items: baseline;
     font: 400 calc(2.4rem + 3px) 'Hooey DEMO', sans-serif;
     letter-spacing: 0.01em;
-    color: rgba(255,255,255,0.95);
+    color: var(--text-primary);
     text-decoration: none;
     padding: var(--sp-2) var(--sp-3);
     border-radius: var(--radius-pill);
@@ -646,7 +688,7 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 }
 #site-logo:hover .logo-fill, #site-logo:focus-visible .logo-fill { grid-template-columns: 1fr; }
 #site-logo .logo-fill-inner { overflow: hidden; white-space: pre; min-width: 0; }
-#site-logo:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#site-logo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ============ Navigation — top-right, plain text (no pill container). The
    rail/thumb pair from the old vertical layout is repurposed into an
@@ -655,8 +697,22 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
    whichever section is in view otherwise — see moveThumb() in script.js. ============ */
 #side-nav {
     position: fixed; top: var(--sp-4); right: var(--sp-4); left: auto; transform: none;
+    display: flex; gap: var(--sp-3); align-items: center;
     z-index: 1000;
 }
+#theme-toggle {
+    width: 44px; height: 44px;
+    border: 1px solid var(--card-glass-border);
+    border-radius: 50%;
+    background: var(--card-glass-bg);
+    color: var(--text-primary);
+    box-shadow: var(--glass-depth);
+    cursor: pointer;
+}
+#theme-toggle svg { display: block; margin: auto; }
+#theme-toggle:hover { color: var(--link); }
+#theme-toggle[aria-pressed="true"] .sun,
+#theme-toggle[aria-pressed="false"] .moon { display: none; }
 .side-nav-links {
     position: relative;
     display: flex; flex-direction: row; align-items: center;
@@ -670,8 +726,8 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 .side-nav-thumb {
     position: absolute; left: 0; top: 0; bottom: 0; width: 0;
     border-radius: 8px;
-    background: rgba(255,255,255,0.14);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    box-shadow: inset 0 0 0 1px var(--card-glass-border);
     opacity: 0;
     transition: transform 0.35s var(--ease-soft), width 0.35s var(--ease-soft), opacity 0.2s ease;
 }
@@ -680,17 +736,15 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
     position: relative; z-index: 1;
     display: block;
     padding: 10px 16px;
-    color: rgba(255,255,255,0.55); text-decoration: none; font-weight: 400;
+    color: var(--text-secondary); text-decoration: none; font-weight: 500;
     font-size: 0.95rem; letter-spacing: 0.01em;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.35);
     transition: color 0.2s ease;
 }
-#side-nav a:hover { color: rgba(255,255,255,0.85); }
-#side-nav a.active { color: #fff; }
-#side-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#side-nav a:hover, #side-nav a.active { color: var(--text-primary); }
+#side-nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 .hamburger { display: none; flex-direction: column; width: 30.8px; height: 26.4px; background: none; border: none; justify-content: space-around; z-index: 1001; }
-.hamburger span { height: 3.3px; background: #fff; width: 100%; border-radius: 3px; transition: 0.3s; }
+.hamburger span { height: 3.3px; background: var(--text-primary); width: 100%; border-radius: 3px; transition: 0.3s; }
 .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
 .hamburger.active span:nth-child(2) { opacity: 0; }
 .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
@@ -723,7 +777,8 @@ section {
    skill chips; experience timeline of disclosure cards) so content gets
    real hierarchy instead of one undifferentiated block. */
 #about .section-inner,
-#experience .section-inner {
+#experience .section-inner,
+#projects .section-inner {
     max-width: 880px;
 }
 .about-intro { margin: 0 auto var(--sp-5); }
@@ -825,13 +880,11 @@ section {
     box-shadow: var(--shadow-card);
 }
 
-/* Experience: each role is a disclosure card (same grid-rows 0fr->1fr spring
-   pattern as the project tiles, see .project-tile-disclosure) sitting on a
-   timeline node — current roles pulse via .timeline-node.is-current above. */
 /* One shared glass shell around the whole timeline (same recipe as
    .content-card) — individual roles no longer get their own bordered card,
    just a divider between them, so the section reads as one container. */
-.experience-card {
+.experience-card,
+.project-list {
     overflow: hidden;
     padding: 0 clamp(0.75rem, 1.5vw, 1rem);
     background: var(--card-glass-bg);
@@ -884,7 +937,7 @@ section {
 .exp-card-disclosure-inner li { font-size: clamp(0.88rem, 1.8vw, 0.95rem); line-height: 1.5; color: var(--text-secondary); margin-bottom: 0.3rem; }
 .exp-card-disclosure-inner li:last-child { margin-bottom: 0; }
 .exp-card-disclosure-inner li strong,
-.project-tile-detail li strong { color: var(--text-primary); font-weight: 600; }
+.project-body li strong { color: var(--text-primary); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
     .timeline-node.is-current { animation: none; }
@@ -920,122 +973,78 @@ section {
 .content-card a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
 .content-card a:hover { color: var(--accent-hover); text-decoration: underline; }
 
-/* ============ Projects — hover/tap reveal carousel ============
-   Native scroll-snap does the sliding (smooth scrollBy from the arrow
-   buttons in script.js) — no carousel library needed for a "simple" one. */
-.projects-carousel { position: relative; display: flex; align-items: center; gap: var(--sp-3); }
-.projects-grid {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--sp-4);
-    width: 72%;
-    margin-inline: auto;
-    overflow: hidden;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    padding-block: 4px;
-}
-.projects-grid::-webkit-scrollbar { display: none; }
-/* Desktop: tiles 15% smaller (72% x 0.85). */
-@media (min-width: 1280px) { .projects-grid { width: 61.2%; } }
-.project-tile {
-    flex: 0 0 100%;
-    width: 100%;
-    scroll-snap-align: start;
-    border-radius: var(--radius-soft);
-    overflow: hidden;
-    background: var(--bg-elevated);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-}
-/* Prev/next controls: glass circles matching the site's card-glass recipe. */
-.carousel-arrow {
-    flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    background: var(--card-glass-bg);
-    backdrop-filter: blur(8px) saturate(140%);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-    border: 1px solid var(--card-glass-border);
-    box-shadow: var(--shadow-card);
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: transform 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
-}
-.carousel-arrow:hover { transform: translateY(-2px); box-shadow: var(--shadow-card), 0 8px 20px -8px rgba(0,0,0,0.3); }
-.carousel-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.carousel-arrow:disabled { opacity: 0.35; cursor: default; transform: none; }
-.project-tile-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.project-tile-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.project-tile-face {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    padding: var(--sp-3) var(--sp-3);
-    background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.42) 34%, transparent 70%);
-}
-.project-tile-face h3 { margin: 0; font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 700; line-height: 1.3; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 1px 2px #000; }
-.project-tile-face h3 a { color: #fff; text-decoration: none; }
-.project-tile-face h3 a:hover { text-decoration: underline; }
-.project-demo-toggle {
-    position: absolute;
-    z-index: 2;
-    right: var(--sp-3);
-    bottom: var(--sp-3);
-    min-height: 44px;
-    padding-inline: 14px;
-    border: 1px solid var(--card-glass-border);
-    border-radius: 999px;
-    background: var(--bg-elevated);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-.project-demo-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* Disclosure with a custom animation: the grid track itself animates 0fr to
-   1fr (a spring easing, not the linear default) to smoothly expand an
-   auto-height region without JS measuring the content's real height, while
-   the revealed content independently fades and rises into place instead of
-   just snapping in — two motions composed together, not a single default. */
-.project-tile-disclosure {
+/* Projects share the timeline's glass surface. Keep media opt-in. */
+.project + .project { border-top: 1px solid var(--card-glass-border); }
+.project summary {
     display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.32s var(--ease-spring);
-}
-.project-tile.is-revealed .project-tile-disclosure { grid-template-rows: 1fr; }
-@media (hover: hover) and (pointer: fine) {
-    .project-tile:hover .project-tile-disclosure { grid-template-rows: 1fr; }
-}
-.project-tile-disclosure-inner { overflow: hidden; }
-.project-tile-detail {
-    padding: var(--sp-4);
+    grid-template-columns: 30px 1fr auto 20px;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-4) var(--sp-3);
+    list-style: none;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1.45;
     color: var(--text-secondary);
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.28s var(--ease-soft), transform 0.32s var(--ease-soft);
 }
-.project-tile.is-revealed .project-tile-detail { opacity: 1; transform: translateY(0); transition-delay: 0.05s; }
-@media (hover: hover) and (pointer: fine) {
-    .project-tile:hover .project-tile-detail { opacity: 1; transform: translateY(0); transition-delay: 0.05s; }
+.project summary::-webkit-details-marker { display: none; }
+.project summary:focus-visible { outline-offset: -3px; }
+.project summary svg, .project[open] summary::after { color: var(--accent-hover); }
+.project summary strong {
+    display: block;
+    margin-bottom: var(--sp-1);
+    font: 600 1.35rem/1.25 var(--font-headline);
+    color: var(--text-primary);
 }
-.project-tile-detail .tech-stack { font-size: clamp(0.75rem, 1.8vw, 0.85rem); color: var(--text-secondary); font-style: italic; margin-bottom: clamp(0.5rem, 1.5vw, 0.75rem); font-weight: 500; }
-.project-tile-detail p { font-size: clamp(0.85rem, 2vw, 0.95rem); line-height: 1.5; color: var(--text-secondary); }
-.project-tile-detail p:last-of-type { margin-bottom: 0; }
-.project-tile-detail ul { margin: 0.6rem 0 0.75rem; padding-left: 1.1rem; }
-.project-tile-detail ul:last-child { margin-bottom: 0; }
-.project-tile-detail li { font-size: clamp(0.85rem, 2vw, 0.95rem); line-height: 1.5; color: var(--text-secondary); margin-bottom: 0.4rem; }
-.project-tile-detail li:last-child { margin-bottom: 0; }
-.project-tile-detail code { font-size: 0.9em; }
-.project-tile-detail a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
-.project-tile-detail a:hover { color: var(--accent-hover); text-decoration: underline; }
-
-@media (max-width: 768px) {
-    .carousel-arrow { width: 36px; height: 36px; }
+.project summary:hover strong, .project[open] summary strong { color: var(--link); }
+.project summary::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+                linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.project[open] summary::after { background-size: 100% 2px, 0 0; }
+.project-date, .tech-stack { font: 500 0.85rem/1.5 var(--font-label); }
+.project-body {
+    padding: 0 var(--sp-3) var(--sp-3) calc(var(--sp-3) + 30px + var(--sp-4));
+    font-size: 0.975rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+.project-body ul { max-width: 70ch; padding-left: 1.1rem; margin-block: var(--sp-3) var(--sp-2); }
+.project-body li + li { margin-top: var(--sp-2); }
+.project-body li::marker, .tech-stack { color: var(--link); }
+.project-actions { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); }
+.project-actions :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    font: 600 0.9rem var(--font-label);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--link);
+    cursor: pointer;
+}
+.project-actions :is(a, button):hover { color: var(--text-primary); }
+#keni-demo { width: min(100%, 704px); aspect-ratio: 4 / 3; }
+#keni-demo img { display: block; width: 100%; height: auto; border-radius: var(--radius-soft); }
+.project [hidden] { display: none; }
+@media (max-width: 700px) {
+    .project summary {
+        grid-template-columns: 24px 1fr 18px;
+        gap: var(--sp-2) 12px;
+        padding: 20px var(--sp-1);
+        font-size: 0.92rem;
+    }
+    .project summary svg { width: 24px; align-self: start; }
+    .project summary strong { font-size: 1.15rem; }
+    .project-date { grid-column: 2; }
+    .project summary::after { grid-area: 1 / 3; }
+    .project-body { padding-inline: var(--sp-1); }
 }
 
 .contact-container {
@@ -1081,12 +1090,10 @@ section {
 .hero-card-facts dt,
 .hero-card-links,
 .hero-card-flip,
-.project-tile-detail .tech-stack,
 .social-link,
 .site-footer {
     font-family: var(--font-label);
 }
-.project-tile-detail .tech-stack { font-style: normal; letter-spacing: 0.015em; }
 
 /* Footer – normal flow, always visible at the true bottom of the page */
 .site-footer {
@@ -1104,13 +1111,14 @@ section {
 @media (max-width: 768px) {
     #site-logo { font-size: 1.15rem; padding: var(--sp-2); }
 
-    #side-nav { top: 20px; left: auto; right: var(--sp-4); transform: none; }
+    #side-nav { top: 16px; left: auto; right: var(--sp-4); transform: none; }
+    #theme-toggle { order: -1; }
     .hamburger { display: flex; cursor: pointer; position: relative; }
     .side-nav-rail { display: none; }
     .side-nav-links {
         display: none; flex-direction: column; position: absolute; top: calc(100% + 10px); right: 0; left: auto;
         width: 90vw; max-width: 260px;
-        background: rgba(12, 12, 14, 0.92);
+        background: var(--bg-elevated);
         backdrop-filter: blur(18px) saturate(140%);
         -webkit-backdrop-filter: blur(18px) saturate(140%);
         border: 1px solid rgba(255,255,255,0.14);
@@ -1146,4 +1154,56 @@ section {
     .site-footer { padding-right: 2rem; }
 
     zapier-interfaces-chatbot-embed { display: none !important; visibility: hidden !important; }
+}
+
+/* Daylight colors for elements that sit directly over the skyline or glass. */
+[data-theme="light"] #name-display span {
+    -webkit-text-stroke-color: currentColor;
+    color: var(--text-primary);
+    text-shadow: none;
+}
+[data-theme="light"] :is(.section-heading, .site-footer, .hero-card-name, .hero-card-role, .hero-card-chat, .hero-card-facts dd) {
+    color: var(--text-primary);
+    text-shadow: none;
+}
+[data-theme="light"] .hero-card-face {
+    background: var(--card-glass-bg);
+    border-color: var(--card-glass-border);
+    box-shadow: var(--glass-depth), 0 24px 60px -24px #203e7240,
+        var(--shadow-x, 0px) var(--shadow-y, 0px) 32px -12px #203e7233;
+}
+[data-theme="light"] .hero-card-edge { background: linear-gradient(#fff, #bbc5d4); }
+[data-theme="light"] .hero-card-foot { border-color: var(--card-glass-border); }
+[data-theme="light"] :is(.hero-card-line, .hero-card-eyebrow, .hero-card-facts dt) { color: var(--text-secondary); }
+[data-theme="light"] .hero-card-links a:not(:hover, :focus-visible),
+[data-theme="light"] .hero-card-face .hero-card-flip { color: var(--text-primary); outline-color: currentColor; }
+[data-theme="light"] .timeline-node.is-current { background: var(--accent); border-color: var(--accent); }
+@media (min-width: 769px) {
+    .side-nav-links {
+        background: color-mix(in srgb, var(--bg) 84%, transparent);
+        backdrop-filter: blur(12px);
+        border-radius: 10px;
+    }
+}
+
+/* Accessories move with Blob without changing the scroll path or hit area. */
+[data-theme="light"] .blob-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: url("images/blob-shades.svg") center / contain no-repeat;
+}
+#blob-companion:hover .blob-visual::before { transform: translateY(-20%) rotate(-8deg); }
+#blob-companion:has(.blob-end-message:not([hidden])) .blob-visual::after {
+    content: "";
+    position: absolute;
+    right: 5%;
+    bottom: 6%;
+    width: 40%;
+    aspect-ratio: 1;
+    background: url("images/blob-matcha.svg") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .blob-visual::before { transition: transform .35s var(--ease-spring); }
 }

@@ -64,7 +64,7 @@ function run(reduced = false) {
         setTimeout: (fn, delay) => { const timer = { fn, delay, active: true }; timeouts.push(timer); return timer; },
         clearTimeout: (timer) => { timer.active = false; },
         setInterval: (fn, delay) => { const timer = { fn, delay, active: true }; intervals.push(timer); return timer; },
-        clearInterval: (timer) => { timer.active = false; },
+        clearInterval: (timer) => { if (timer) timer.active = false; },
     });
     let now = 0;
     return {
@@ -110,9 +110,9 @@ assert.equal(typed.textContent, "H");
 const path = track.children[0].d;
 assert.match(path, /^M690 60 L1195 60 Q1195 350 1195 640/); // starts above the card, 30px left of center
 assert.equal((path.match(/ C/g) || []).length, 4);
-assert.match(path, /Q[\d.]+ 7017 850 7017 L850 7065$/); // crosses above the copyright line
+assert.match(path, /Q[\d.]+ 7023 850 7023 L850 7065$/); // crosses above the copyright line
 page.setFooterExtra(20);
-assert.match(track.children[0].d, /Q[\d.]+ 7017 870 7017 L870 7065$/);
+assert.match(track.children[0].d, /Q[\d.]+ 7023 870 7023 L870 7065$/);
 page.setFooterExtra(0);
 assert.equal(track.children[0].d, path); // layout rebuild keeps the current route
 for (const bottom of [640, 2140, 3540, 5190, 6440]) {
@@ -136,11 +136,13 @@ assert.ok(Math.abs(parseFloat(second.styles.get("--ly")) - parseFloat(first.styl
 assert.ok(Math.abs(parseFloat(third.styles.get("--ly")) - parseFloat(second.styles.get("--ly")) - 60 * 6615 / 9000) < 0.01);
 assert.equal(bubble.hidden, true); // movement interrupts the intro
 assert.equal(typed.textContent, "H");
-assert.equal(page.intervals[0].active, true);
+assert.equal(page.intervals[0].active, false);
 for (let i = 0; i < 20; i++) page.intervals[0].fn();
-assert.equal(typed.textContent, "H"); // typing pauses while the bubble is hidden
-assert.ok(parseFloat(blob.styles.get("--by")) < 1000); // catches up at a fixed speed
-blob.events.get("pointerenter")();
+assert.equal(typed.textContent, "H"); // a queued tick cannot restart the greeting
+assert.ok(parseFloat(blob.styles.get("--by")) > 1000); // accelerates on large navigation jumps
+blob.events.get("pointerenter")({ pointerType: "touch" });
+assert.equal(shadow.classes.has("is-hovered"), false);
+blob.events.get("pointerenter")({ pointerType: "mouse" });
 assert.equal(shadow.classes.has("is-hovered"), true);
 page.step();
 assert.equal(first.styles.get("--lopacity"), "0");
@@ -153,32 +155,39 @@ assert.equal(shadow.classes.has("is-hovered"), false);
 page.step();
 assert.equal(first.styles.get("--lopacity"), "0.85");
 for (let i = 0; i < 360; i++) page.step();
-assert.equal(bubble.hidden, false);
+assert.equal(bubble.hidden, true);
 assert.equal(typed.textContent, "H");
 assert.equal(shadow.styles.get("--sscale"), "1");
 assert.equal(shadow.styles.get("--sopacity"), "0.8");
 assert.equal(parseFloat(shadow.styles.get("--sy")) - parseFloat(blob.styles.get("--by")), 24);
-const introTyping = page.intervals.at(-1);
 assert.equal(page.intervals.length, 1); // movement never starts a second introduction
+
+const greeting = run();
+greeting.reveal();
+const introBubble = greeting.nodes[5].children[1];
+const introText = introBubble.children[0];
+const introTyping = greeting.intervals[0];
 introTyping.fn();
-assert.equal(typed.textContent, "He"); // continues the same greeting instead of repeating it
+introTyping.fn();
+assert.equal(introText.textContent, "He");
 let erased = false;
 let secondLine = false;
-let previousLength = typed.textContent.length;
+let previousLength = introText.textContent.length;
 for (let i = 0; i < 200 && introTyping.active; i++) {
     introTyping.fn();
-    erased ||= typed.textContent.length < previousLength;
-    secondLine ||= typed.textContent === "Your journey companion";
-    previousLength = typed.textContent.length;
+    erased ||= introText.textContent.length < previousLength;
+    secondLine ||= introText.textContent === "Your journey companion";
+    previousLength = introText.textContent.length;
 }
 assert.equal(introTyping.active, false);
 assert.equal(erased, true);
 assert.equal(secondLine, true);
-assert.equal(typed.textContent, "Scroll to adventure!");
-assert.equal(bubble.classes.has("is-typing"), false);
-assert.equal(bubble.hidden, false);
-page.runTimeout(2500);
-assert.equal(bubble.hidden, true);
+assert.equal(introText.textContent, "Scroll to adventure!");
+assert.equal(introBubble.classes.has("is-typing"), false);
+assert.equal(introBubble.hidden, false);
+greeting.runTimeout(2500);
+assert.equal(introBubble.hidden, true);
+
 for (let i = 0; i < 360; i++) page.step();
 assert.ok(Math.abs(parseFloat(blob.styles.get("--by")) - 7065) < 0.1); // footer text baseline
 assert.ok(Math.abs(parseFloat(blob.styles.get("--bx")) - 850) < 1); // 50px right of footer copy
@@ -200,7 +209,7 @@ assert.equal(endTyped.textContent, "we made it to the end, yay!");
 assert.equal(endBubble.classes.has("is-typing"), false);
 assert.equal(first.styles.get("--lopacity"), "0");
 const endY = blob.styles.get("--by");
-blob.events.get("pointerenter")();
+blob.events.get("pointerenter")({ pointerType: "mouse" });
 for (let i = 0; i < 5; i++) page.step();
 assert.equal(blob.styles.get("--by"), endY); // hover never moves its hit box
 assert.equal(endBubble.hidden, false);
@@ -244,10 +253,9 @@ still.windowEvents.get("scroll")();
 assert.equal(still.timeouts.filter((timer) => timer.delay === 200 && timer.active).length, 1);
 still.window.scrollY = 6300;
 still.windowEvents.get("scroll")();
-still.runTimeout(200); // scrolling settles before the same intro resumes
-assert.equal(still.nodes[5].children[1].hidden, false);
+still.runTimeout(200); // settling at the footer never replays the hero greeting
+assert.equal(still.nodes[5].children[1].hidden, true);
 assert.equal(still.nodes[5].children[2].hidden, true);
-still.runTimeout(2500);
 still.runTimeout(200);
 assert.equal(still.nodes[5].children[2].hidden, false);
 assert.equal(still.nodes[5].children[2].children[0].textContent, "we made it to the end, yay!");
@@ -269,7 +277,7 @@ assert.ok(parseFloat(interruptedShadow.styles.get("--sscale")) < 1); // still ho
 for (const scrollY of [1400, 1600, 1100, 2500]) {
     interrupted.window.scrollY = scrollY;
     for (let i = 0; i < 150; i++) interrupted.step();
-    assert.equal(interruptedBubble.hidden, false);
+    assert.equal(interruptedBubble.hidden, true);
     assert.equal(interruptedShadow.styles.get("--sscale"), "1");
     assert.equal(interruptedShadow.styles.get("--sopacity"), "0.8");
     assert.equal(parseFloat(interruptedShadow.styles.get("--sy")) - parseFloat(interruptedBlob.styles.get("--by")), 24);
@@ -277,7 +285,7 @@ for (const scrollY of [1400, 1600, 1100, 2500]) {
     assert.equal(interrupted.intervals.length, 1);
     assert.equal(interrupted.intervals.filter((timer) => timer.active).length, 0);
 }
-interrupted.runTimeout(2500);
+assert.ok(!interrupted.timeouts.some(timer => timer.active));
 interrupted.window.scrollY = 1500;
 for (let i = 0; i < 150; i++) interrupted.step();
 assert.equal(interruptedBubble.hidden, true); // a finished introduction does not repeat
@@ -291,7 +299,7 @@ earlyScroll.reveal();
 assert.equal(earlyScroll.nodes[5].children[1].hidden, true);
 assert.equal(earlyScroll.intervals.length, 0);
 for (let i = 0; i < 150; i++) earlyScroll.step();
-assert.equal(earlyScroll.nodes[5].children[1].hidden, false);
+assert.equal(earlyScroll.nodes[5].children[1].hidden, true);
 
 const pullingLayout = run();
 const pullingTrack = pullingLayout.nodes[0];
@@ -379,7 +387,7 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
         heights.push(height);
         assert.equal(parseFloat(landingShadow.styles.get("--sy")), groundY + 24);
         assert.ok(Math.abs(parseFloat(landingShadow.styles.get("--sscale")) - (1 - height / 34 * 0.65)) < 1e-9);
-        if (height > 0) assert.equal(landingBubble.hidden, true); // speech waits for the landing
+        if (height > 0) assert.equal(landingBubble.hidden, true); // the greeting stays at the hero
         landing.step(frameMs);
     }
     assert.ok(Math.max(...heights) > 8 && Math.max(...heights) <= 12); // one small final bounce
@@ -387,7 +395,7 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
     assert.equal(heights.at(-1), 0);
     assert.equal(landingShadow.styles.get("--sscale"), "1");
     assert.equal(landingShadow.styles.get("--sopacity"), "0.8");
-    assert.equal(landingBubble.hidden, false);
+    assert.equal(landingBubble.hidden, true);
     landing.window.scrollY = 1420;
     for (let i = 0; i < 10; i++) landing.step(frameMs);
     assert.ok(parseFloat(landingShadow.styles.get("--sy")) - parseFloat(landingBlob.styles.get("--by")) > 24);
@@ -397,7 +405,7 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
     assert.equal(landingLight.styles.get("--lopacity"), "0.85"); // movement interrupts the final bounce
     for (let i = 0; i < 150; i++) landing.step(frameMs);
     assert.equal(landingShadow.styles.get("--sscale"), "1");
-    assert.equal(landingBubble.hidden, false);
+    assert.equal(landingBubble.hidden, true);
     assert.equal(landing.intervals.length, 1);
 }
 
