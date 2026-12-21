@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 10 84 81">
+<title>Blob with shades and matcha</title>
+<!--MIT License
+
+Copyright (c) 2026 Alain
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<g class="face">
+<g transform="translate(0 -1.1)"><g fill="#e4d5c4"><path d="M84.5 49.11C84.79 58.05 73.13 73.34 64.91 77.49C56.69 81.63 43.05 78.71 35.2 73.98C27.36 69.25 18.33 58.28 17.83 49.11C17.34 39.93 24.68 23.13 32.23 18.92C39.79 14.71 54.45 18.84 63.16 23.87C71.87 28.9 84.21 40.17 84.5 49.11Z"/></g><g fill="#150e06"><path d="M41.09 45.67C41.59 51.46 41.28 52.04 37.51 52.37C33.73 52.7 33.32 52.18 32.82 46.39C32.31 40.6 32.62 40.02 36.4 39.69C40.17 39.36 40.58 39.87 41.09 45.67Z"/><path d="M65.35 44.8C65.49 46.1 65.17 46.26 61.64 46.63C58.11 47 57.76 46.92 57.63 45.61C57.49 44.3 57.81 44.14 61.34 43.77C64.87 43.4 65.22 43.49 65.35 44.8Z"/></g></g>
+<path class="smile" d="M45 56q5 6 10 0" stroke="#233634" fill="none" stroke-linecap="round" stroke-width="2.3" opacity="0"/>
+<g class="shades">
+  <g transform="rotate(-4 49 44)" stroke="#141929" stroke-linecap="round">
+    <path d="M20 40H78M44 44Q49 40 54 44" fill="none" stroke-width="4"/>
+    <path d="M25 39H46Q46 54 36 54T25 39M52 39H73Q73 54 62 54T52 39" fill="#202639" stroke-width="3"/>
+    <path d="M31 47 35 43M58 47 62 43" stroke="#a6d9ff" stroke-width="2.5"/>
+  </g>
+</g>
+</g>
+<g class="bowl">
+<g transform="translate(46 50) scale(1.14)">
+  <path d="M12 30v5q8 3 16 0v-5" fill="#668169" stroke="#233634" stroke-width="2"/>
+  <path d="M3 14q0 19 17 19t17-19" fill="#fff2d8" stroke="#233634" stroke-width="2.5"/>
+  <g class="rim"><ellipse cx="20" cy="14" rx="17" ry="5" fill="#98bd52" stroke="#233634" stroke-width="2.5"/>
+  <path d="M11 14q4-2 9-1" fill="none" stroke="#efffce" stroke-width="2" stroke-linecap="round"/>
+</g></g>
+<g fill="#e4d5c4" stroke="#233634" stroke-width="2.05" stroke-linecap="round">
+<path d="M45 66c4-2 9 0 11 4s0 8-5 8c-4 0-7-2-8-5"/>
+<path d="M84 66c5-3 10 2 7 7-1 3-5 5-8 5-5 0-6-7 1-12Z"/>
+</g></g></svg>
