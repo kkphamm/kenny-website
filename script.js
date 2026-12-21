@@ -154,29 +154,11 @@ const App = {
         const companion = !location.hash && window.scrollY === 0 && document.getElementById('blob-companion');
         card.style.opacity = '1';
         let entrance;
-        if (companion) {
-            card.dispatchEvent(new Event('hero-card-pull'));
-            // Keep the bottom edge attached to Blob through the wind-up, pull and release.
-            const beats = [
-                [0, -86, 76, -3, 0],
-                [.18, -98, 76, -3, 0],
-                [.31, -106, 60, -3, 1],
-                [.7, 7, -2, .6, 1],
-                [.86, -2, 1, -.2, 1],
-                [1, 0, 0, 0, 1],
-            ];
-            const timing = { duration: 1100 };
-            const pull = beats.map(([offset, y]) => ({
-                offset, translate: `0 ${y}px`,
-                easing: offset === .31 ? 'cubic-bezier(.22,.72,.24,1)' : 'ease-in-out',
-            }));
-            companion.animate(pull, timing);
-            entrance = card.animate(beats.map(([, , tilt, twist, opacity], i) => ({
-                ...pull[i], opacity,
-                transformOrigin: 'calc(50% - 110px) bottom',
-                transform: `perspective(1000px) rotateX(${tilt}deg) rotateZ(${twist}deg)`,
-            })), timing);
-        } else {
+        if (companion && card.getAnimations) {
+            card.dispatchEvent(new Event('hero-card-stomp'));
+            entrance = card.getAnimations().find(animation => animation.animationName === 'hero-card-launch');
+        }
+        if (!entrance) {
             entrance = card.animate([
                 { opacity: 0, transform: 'translateY(24px) scale(0.94)' },
                 { opacity: 1, transform: 'translateY(0) scale(1)' },

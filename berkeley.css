@@ -75,7 +75,7 @@ main :focus-visible { outline-color: var(--link); }
 #blob-companion:not([hidden]), #blob-shadow:not([hidden]), .blob-light:not([hidden]) { display: block; }
 #blob-companion .blob-message { box-shadow: 0 5px 16px #0002; }
 #blob-companion .blob-message::before { color: var(--bubble-accent, #16376d); }
-#blob-companion:is(:hover,:active):not(.is-pulling) .blob-visual::after {
+#blob-companion:is(:hover,:active):not(.is-stomping) .blob-visual::after {
     content: "";
     position: absolute;
     right: 15%; bottom: 9%;
@@ -86,7 +86,6 @@ main :focus-visible { outline-color: var(--link); }
 
 @media (max-width: 999px) {
     #blob-companion { width: 38px; height: 38px; }
-    #blob-companion.is-pulling::before { height: 39px; }
     #blob-shadow { width: 32px; height: 12px; }
     .blob-light { width: 6px; height: 6px; }
     .blob-end-message { top: auto; left: 50%; bottom: 100%; transform: translateX(-50%); }

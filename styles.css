@@ -193,38 +193,35 @@
 }
 .blob-visual.is-hovered { animation: blob-hover-bounce 0.55s ease-in-out infinite; }
 .blob-visual.is-celebrating { animation: blob-hover-bounce 0.55s ease-in-out; }
-#blob-companion.is-pulling { pointer-events: none; }
-#blob-companion.is-pulling .blob-visual {
-    transform-origin: center bottom;
-    animation: blob-card-pull 1.1s ease-in-out;
+/* Blob touches down at 45% of the shared entrance, starting the card's ascent. */
+.is-stomping {
+    --stomp-duration: 900ms;
+    animation: stomp-position var(--stomp-duration) ease-out;
 }
-#blob-companion.is-pulling::before {
-    content: '';
-    position: absolute;
-    left: calc(50% - 6px);
-    bottom: 70%;
-    height: 42px;
-    width: 12px;
-    background: linear-gradient(90deg, #17366a 20%, #f4ca76 20% 30%, #17366a 30% 70%, #f4ca76 70% 80%, #17366a 80%);
-    border-radius: 0 0 6px 6px;
-    transform-origin: top;
-    animation: blob-card-tether 1.1s ease-in-out both;
+@keyframes stomp-position {
+    0%, 50% { translate: 0 var(--stomp-offset); }
+    64%, 100% { translate: none; }
 }
-@keyframes blob-card-tether {
-    0%, 18%, 84%, 100% { opacity: 0; transform: scaleY(0); }
-    31%, 68% { opacity: 1; transform: scaleY(1); }
+#blob-companion.is-stomping { pointer-events: none; }
+#blob-companion.is-stomping .blob-visual {
+    transform-origin: 50% 82%;
+    animation: blob-stomp var(--stomp-duration) ease-in-out;
 }
-@keyframes blob-card-pull {
-    0% { opacity: 0; transform: translateY(24px) scale(.65); }
-    18% { opacity: 1; transform: rotate(-7deg); }
-    31% { transform: scale(.92, 1.1) rotate(-5deg); }
-    70% { transform: scale(1.13, .86) rotate(4deg); }
-    85% { transform: translateY(-6px) scale(.97, 1.04); }
-    100% { transform: none; }
+@keyframes blob-stomp {
+    0% { opacity: 0; }
+    6% { opacity: 1; transform: none; }
+    16% { transform: scale(1.18, .72); animation-timing-function: ease-in; }
+    21% { transform: translateY(-35%) scale(.88, 1.18); animation-timing-function: cubic-bezier(.2,.65,.48,1); }
+    33% { transform: translateY(-135%) scale(1.04, .97); animation-timing-function: cubic-bezier(.5,0,.8,.35); }
+    45% { transform: scale(.9, 1.14); animation-timing-function: ease-out; }
+    50% { transform: translateY(6%) scale(1.32, .61); }
+    59% { transform: translateY(-7%) scale(.95, 1.07); }
+    67% { transform: scale(1.03, .97); }
+    75%, 100% { transform: none; }
 }
 @keyframes blob-hover-shadow {
-    0%, 100% { transform: translate(-50%, -50%) translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--sscale, 1)) scale(1); }
-    50% { transform: translate(-50%, -50%) translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--sscale, 1)) scale(0.55); }
+    0%, 100% { transform: var(--ground); }
+    50% { transform: var(--ground) scale(0.55); }
 }
 #blob-shadow {
     z-index: 41;
@@ -233,15 +230,18 @@
     border-radius: 50%;
     background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 55%, black), transparent 80%);
     filter: blur(2px);
-    transform: translate(-50%, -50%) translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--sscale, 1));
+    --ground: translate(-50%, -50%) translate3d(var(--sx, 0px), var(--sy, 0px), 0) scale(var(--sscale, 1));
+    transform: var(--ground);
     opacity: var(--sopacity, 0.8);
 }
 #blob-shadow.is-hovered { animation: blob-hover-shadow 0.55s ease-in-out infinite; }
 #blob-shadow.is-celebrating { animation: blob-hover-shadow 0.55s ease-in-out; }
-#blob-shadow.is-pulling { animation: blob-pull-shadow 1.1s ease-out; }
-@keyframes blob-pull-shadow {
-    0%, 45% { opacity: 0; }
-    100% { opacity: var(--sopacity, 0.8); }
+#blob-shadow.is-stomping { animation-name: stomp-position, blob-stomp-shadow; }
+@keyframes blob-stomp-shadow {
+    0% { opacity: 0; }
+    6%, 16%, 65%, 100% { opacity: .8; transform: var(--ground); }
+    33% { opacity: .22; transform: var(--ground) scale(.48); }
+    49% { opacity: 1; transform: var(--ground) scale(1.25); }
 }
 @media (max-width: 1279px) {
     #blob-companion, #blob-shadow, .blob-light { display: none; }
@@ -249,8 +249,7 @@
 @media (prefers-reduced-motion: reduce) {
     .blob-light { display: none; }
     .blob-visual.is-hovered, #blob-shadow.is-hovered, .blob-message.is-typing span::after,
-    #blob-companion.is-pulling .blob-visual, #blob-companion.is-pulling::before,
-    #blob-shadow.is-pulling { animation: none; }
+    #blob-companion.is-stomping .blob-visual, #blob-shadow.is-stomping { animation: none; }
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -389,6 +388,36 @@ h1, h2, h3 { font-family: var(--font-headline); font-weight: 600 !important; }
 }
 .hero-card.is-flipped .hero-card-inner { --flip: 180deg; }
 .hero-card.is-tilting .hero-card-inner { transition: transform 0.12s linear; }
+
+.hero-card.is-stomping {
+    animation-name: stomp-position, hero-card-launch;
+    animation-timing-function: ease-out, ease-in-out;
+}
+@keyframes hero-card-launch {
+    0%, 45% {
+        opacity: 0;
+        transform: translateY(calc(100% + 20px));
+        clip-path: inset(-48px -48px 100%);
+        animation-timing-function: cubic-bezier(.18,.68,.32,1);
+    }
+    52% { opacity: 1; }
+    76% { transform: translateY(-3.5%); clip-path: inset(-48px -48px -32px); }
+    89% { transform: translateY(1%); }
+    100% { transform: none; clip-path: inset(-48px); }
+}
+.hero-card.is-stomping .hero-card-front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, #fff5 48%, #fff2 52%, transparent 62%);
+    animation: hero-card-reflection var(--stomp-duration) linear;
+}
+@keyframes hero-card-reflection {
+    0%, 55% { transform: translateX(-80%); }
+    98%, 100% { transform: translateX(80%); }
+}
 
 /* Premium flip: layered on the *outer* .hero-card (not .hero-card-inner,
    which stays untouched so the existing pointer-tilt transition keeps

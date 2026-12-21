@@ -140,7 +140,6 @@ let scrolled = false;
 let dir = 1;
 let hovering = false;
 let shown = false;
-let pulling = false;
 let lastTime = performance.now();
 let landingProgress = 1;
 let introStarted = false;
@@ -243,7 +242,7 @@ function render(moving = false) {
 }
 
 function rebuild() {
-    if (pulling) return;
+    if (blob.classList.contains("is-stomping")) return;
     buildRoute();
     distance = target = targetDistance();
     render();
@@ -343,18 +342,24 @@ if (!footerCopy || sections.some((section, i) => !section || !(i ? section.query
 } else {
     rebuild();
     const card = document.getElementById("hero-card");
-    card.addEventListener("hero-card-pull", () => {
+    const entrance = [blob, shadow, card];
+    card.addEventListener("hero-card-stomp", () => {
         if (reduced || window.scrollY > 0) return;
+        // Measure the resting card before its launch changes the bounding box.
         rebuild();
-        pulling = true;
-        [blob, shadow].forEach((element) => {
-            element.hidden = false;
-            element.classList.add("is-pulling");
+        blob.hidden = shadow.hidden = false;
+        // Keep the landing in view even when the greeting sits below the fold.
+        const offset = Math.min(0, window.innerHeight - startY - (compact ? 24 : 38));
+        entrance.forEach((element) => {
+            element.style.setProperty("--stomp-offset", `${offset}px`);
+            element.classList.add("is-stomping");
         });
     }, { once: true });
     card.addEventListener("hero-card-reveal", () => {
-        pulling = false;
-        [blob, shadow].forEach((element) => { element.classList.remove("is-pulling"); });
+        entrance.forEach((element) => {
+            element.classList.remove("is-stomping");
+            element.style.removeProperty("--stomp-offset");
+        });
         rebuild();
         showCompanion();
     }, { once: true });

@@ -32,8 +32,8 @@ function run(reduced = false) {
         const classes = new Set();
         return {
             styles, events, classes,
-            style: { setProperty: (key, value) => styles.set(key, value) },
-            classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
+            style: { setProperty: (key, value) => styles.set(key, value), removeProperty: key => styles.delete(key) },
+            classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
             setAttribute(key, value) { this[key] = value; },
             addEventListener: (type, handler) => events.set(type, handler),
             append(...children) { this.children = children; },
@@ -43,7 +43,7 @@ function run(reduced = false) {
         };
     }
     const sections = new Map(sectionTops.map((top, i) => {
-        const content = { events: new Map(), addEventListener(type, handler) { this.events.set(type, handler); }, getBoundingClientRect: () => ({
+        const content = { ...element(), getBoundingClientRect: () => ({
             top: top + 100 - window.scrollY,
             bottom: top + 100 + contentHeights[i] - window.scrollY,
             left: (window.innerWidth - (i === 0 ? 850 : 1100)) / 2,
@@ -70,11 +70,12 @@ function run(reduced = false) {
         setInterval: (fn, delay) => { const timer = { fn, delay, active: true }; intervals.push(timer); return timer; },
         clearInterval: (timer) => { if (timer) timer.active = false; },
     });
+    const card = document.getElementById("hero-card");
     return {
-        window, nodes, frames, windowEvents, timeouts, intervals, resizeBody,
+        window, nodes, frames, windowEvents, timeouts, intervals, resizeBody, card,
         setFooterExtra(value) { footerExtra = value; resizeBody(); },
-        pull() { sections.get("hero-section").querySelector().events.get("hero-card-pull")(); },
-        reveal() { sections.get("hero-section").querySelector().events.get("hero-card-reveal")(); },
+        stomp() { card.events.get("hero-card-stomp")(); },
+        reveal() { card.events.get("hero-card-reveal")(); },
         runTimeout(delay) { const index = timeouts.findIndex((timer) => timer.delay === delay && timer.active); assert.notEqual(index, -1); const timer = timeouts.splice(index, 1)[0]; timer.active = false; timer.fn(); },
         step(ms = 50) { now += ms; frames.shift()?.(now); },
     };
@@ -90,18 +91,20 @@ assert.equal(blob.hidden, true);
 assert.equal(bubble.hidden, true);
 assert.equal(endBubble.hidden, true);
 assert.equal(page.frames.length, 0);
-page.pull();
+page.stomp();
 assert.equal(blob.hidden, false);
 assert.equal(shadow.hidden, false);
-assert.equal(blob.classes.has("is-pulling"), true);
-assert.equal(shadow.classes.has("is-pulling"), true);
+assert.equal(blob.classes.has("is-stomping"), true);
+assert.equal(shadow.classes.has("is-stomping"), true);
+assert.equal(page.card.classes.has("is-stomping"), true);
 assert.equal(first.hidden, true);
 assert.equal(bubble.hidden, true);
 assert.equal(page.frames.length, 0);
 assert.equal(page.intervals.length, 0);
 page.reveal();
-assert.equal(blob.classes.has("is-pulling"), false);
-assert.equal(shadow.classes.has("is-pulling"), false);
+assert.equal(blob.classes.has("is-stomping"), false);
+assert.equal(shadow.classes.has("is-stomping"), false);
+assert.equal(page.card.classes.has("is-stomping"), false);
 assert.equal(blob.hidden, false);
 assert.equal(bubble.hidden, false);
 assert.equal(page.frames.length, 0);
@@ -109,7 +112,7 @@ assert.equal(page.intervals[0].delay, 44);
 page.intervals[0].fn();
 assert.equal(typed.textContent, "H");
 const path = track.children[0].d;
-assert.match(path, /^M610 654 C/); // grip 54px below the card, left of center
+assert.match(path, /^M610 654 C/); // land 54px below the card, left of center
 assert.match(path, / L850 7065$/);
 page.setFooterExtra(20);
 assert.match(track.children[0].d, / L870 7065$/);
@@ -235,10 +238,10 @@ assert.equal(still.frames.length, 0);
 assert.equal(still.nodes[0].style.display, undefined);
 assert.equal(still.nodes[4].style.display, undefined);
 assert.ok(Math.abs(parseFloat(still.nodes[5].styles.get("--by")) - 654) < 0.1);
-still.pull();
+still.stomp();
 assert.equal(still.nodes[5].hidden, true);
 assert.equal(still.nodes[4].hidden, true);
-assert.equal(still.nodes[5].classes.has("is-pulling"), false);
+assert.equal(still.nodes[5].classes.has("is-stomping"), false);
 still.reveal();
 assert.equal(still.nodes[5].children[1].children[0].textContent, "Scroll to adventure!");
 assert.equal(still.intervals.length, 0);
@@ -288,7 +291,7 @@ assert.equal(interrupted.intervals.filter((timer) => timer.active).length, 0);
 
 const earlyScroll = run();
 earlyScroll.window.scrollY = 1400;
-earlyScroll.pull();
+earlyScroll.stomp();
 assert.equal(earlyScroll.nodes[5].hidden, true);
 earlyScroll.reveal();
 assert.equal(earlyScroll.nodes[5].children[1].hidden, true);
@@ -296,28 +299,38 @@ assert.equal(earlyScroll.intervals.length, 0);
 for (let i = 0; i < 150; i++) earlyScroll.step();
 assert.equal(earlyScroll.nodes[5].children[1].hidden, true);
 
-const pullingLayout = run();
-const pullingTrack = pullingLayout.nodes[0];
-const initialPullPath = pullingTrack.children[0].d;
-pullingLayout.pull();
-pullingLayout.window.innerWidth = 1600;
-pullingLayout.windowEvents.get("resize")();
-pullingLayout.resizeBody();
-assert.equal(pullingTrack.children[0].d, initialPullPath);
-pullingLayout.reveal();
-assert.match(pullingTrack.children[0].d, /^M690 654 /);
-assert.notEqual(pullingTrack.children[0].d, initialPullPath);
-assert.equal(pullingLayout.frames.length, 0);
+const stompLayout = run();
+const stompTrack = stompLayout.nodes[0];
+const initialStompPath = stompTrack.children[0].d;
+stompLayout.stomp();
+stompLayout.window.innerWidth = 1600;
+stompLayout.windowEvents.get("resize")();
+stompLayout.resizeBody();
+assert.equal(stompTrack.children[0].d, initialStompPath);
+stompLayout.reveal();
+assert.match(stompTrack.children[0].d, /^M690 654 /);
+assert.notEqual(stompTrack.children[0].d, initialStompPath);
+assert.equal(stompLayout.frames.length, 0);
 
 const narrow = run();
 narrow.window.innerWidth = 390;
-narrow.pull();
+narrow.stomp();
 assert.equal(narrow.nodes[5].hidden, false);
 assert.match(narrow.nodes[0].children[0].d, /^M85 646 /);
-assert.equal(narrow.nodes[5].classes.has("is-pulling"), true);
+assert.equal(narrow.nodes[5].classes.has("is-stomping"), true);
 narrow.reveal();
 assert.equal(narrow.nodes[5].hidden, false);
 assert.equal(narrow.frames.length, 0);
+
+const landscape = run();
+landscape.window.innerWidth = 750;
+landscape.window.innerHeight = 342;
+landscape.stomp();
+for (const element of [landscape.card, landscape.nodes[4], landscape.nodes[5]]) {
+    assert.equal(element.styles.get("--stomp-offset"), "-328px");
+}
+landscape.reveal();
+assert.equal(landscape.card.styles.has("--stomp-offset"), false);
 
 const approach = run();
 const approachLights = approach.nodes.slice(1, 4);
@@ -404,40 +417,45 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
     assert.equal(landing.intervals.length, 1);
 }
 
-function entrance({ reduced = false, width = 1440, scrollY = 0, companion = true, supported = true } = {}) {
+function entrance({ reduced = false, scrollY = 0, hash = "", companion = true, supported = true, launch = true } = {}) {
     const events = [];
     const animations = [];
-    const pet = { animate(keyframes, options) { animations.push({keyframes, options}); } };
     let finish;
     let cancel;
+    const finished = { then(done, interrupted) { finish = done; cancel = interrupted; } };
     const card = {
+        inert: true,
         style: {},
         dispatchEvent(event) { events.push(event.type); },
+        getAnimations: () => launch ? [{ animationName: "hero-card-launch", finished }] : [],
         animate: supported ? (keyframes, options) => {
             animations.push({ keyframes, options });
-            return { finished: { then(done, interrupted) { finish = done; cancel = interrupted; } } };
+            return { finished };
         } : undefined,
     };
     vm.runInNewContext(fs.readFileSync(`${__dirname}/script.js`, "utf8") + "\nApp.animateHeroCard();", {
-        document: { getElementById: (id) => id === "hero-card" ? card : id === "blob-companion" && companion ? pet : null, querySelector: () => null, addEventListener() {} },
-        window: { matchMedia: () => ({ matches: reduced }), innerWidth: width, scrollY },
-        location: { hash: "" }, Event,
+        document: { getElementById: (id) => id === "hero-card" ? card : id === "blob-companion" && companion, querySelector: () => null, addEventListener() {} },
+        window: { matchMedia: () => ({ matches: reduced }), scrollY },
+        location: { hash }, Event,
     });
     return { card, events, animations, finish: () => finish(), cancel: () => cancel() };
 }
 
 for (const complete of ["finish", "cancel"]) {
-    const handoff = entrance({ width: complete === "finish" ? 1440 : 390 });
-    assert.deepEqual(handoff.events, ["hero-card-pull"]);
-    assert.equal(handoff.animations.length, 2);
-    const [pet, card] = handoff.animations;
-    assert.equal(pet.options.duration, card.options.duration);
-    assert.deepEqual(pet.keyframes.map(k => k.translate), card.keyframes.map(k => k.translate));
+    const handoff = entrance();
+    assert.deepEqual(handoff.events, ["hero-card-stomp"]);
+    assert.equal(handoff.animations.length, 0);
+    assert.equal(handoff.card.inert, true);
     handoff[complete]();
-    assert.deepEqual(handoff.events, ["hero-card-pull", "hero-card-reveal"]);
+    assert.deepEqual(handoff.events, ["hero-card-stomp", "hero-card-reveal"]);
     assert.equal(handoff.card.style.opacity, "1");
+    assert.equal(handoff.card.inert, false);
 }
-for (const options of [{ scrollY: 100 }, { companion: false }]) {
+const missingLaunch = entrance({ launch: false });
+assert.equal(missingLaunch.animations.length, 1);
+missingLaunch.finish();
+assert.equal(missingLaunch.card.inert, false);
+for (const options of [{ scrollY: 100 }, { companion: false }, { hash: "#about" }]) {
     const plain = entrance(options);
     assert.deepEqual(plain.events, []);
     assert.equal(plain.animations.length, 1);
