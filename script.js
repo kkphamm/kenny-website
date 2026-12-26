@@ -381,41 +381,43 @@ const App = {
     },
 
     initProjectDemo() {
-        const demo = document.getElementById('keni-demo');
-        const toggle = document.getElementById('keni-demo-toggle');
-        const project = demo?.closest('details');
-        const clip = document.getElementById('keni-clip');
-        if (!toggle || !clip || !project || !('IntersectionObserver' in window)) return;
+        if (!('IntersectionObserver' in window)) return;
+        document.querySelectorAll('[data-demo-toggle]').forEach(toggle => {
+            const demo = document.getElementById(toggle.getAttribute('aria-controls'));
+            const project = demo?.closest('details');
+            const clip = project?.querySelector('template[data-demo-clip]');
+            if (!demo || !clip || !project) return;
 
-        let visible = false;
-        const updateSource = () => {
-            const playing = !demo.hidden && visible && !document.hidden;
-            if (playing && !demo.firstChild) demo.append(clip.content.cloneNode(true));
-            if (!playing) demo.replaceChildren();
-        };
-        const showDemo = playing => {
-            demo.hidden = !playing;
-            updateSource();
-            toggle.textContent = playing ? 'Stop demo' : 'Play demo';
-            toggle.setAttribute('aria-expanded', String(playing));
-        };
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            updateSource();
-        }).observe(demo);
-        document.addEventListener('visibilitychange', updateSource);
-        toggle.hidden = false;
-        toggle.addEventListener('click', () => {
-            showDemo(demo.hidden);
-            if (!demo.hidden) demo.scrollIntoView({ block: 'nearest' });
+            let visible = false;
+            const updateSource = () => {
+                const playing = project.open && !demo.hidden && visible && !document.hidden;
+                if (playing && !demo.firstChild) demo.append(clip.content.cloneNode(true));
+                if (!playing) demo.replaceChildren();
+            };
+            const showDemo = playing => {
+                demo.hidden = !playing;
+                updateSource();
+                toggle.textContent = playing ? 'Stop demo' : 'Play demo';
+                toggle.setAttribute('aria-expanded', String(playing));
+            };
+            new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                updateSource();
+            }).observe(demo);
+            document.addEventListener('visibilitychange', updateSource);
+            toggle.hidden = false;
+            toggle.addEventListener('click', () => {
+                showDemo(demo.hidden);
+                if (!demo.hidden) demo.scrollIntoView({ block: 'nearest' });
+            });
+            project.addEventListener('toggle', () => {
+                if (!project.open) showDemo(false);
+            });
+            demo.addEventListener('error', () => {
+                showDemo(false);
+                toggle.textContent = 'Retry demo';
+            }, true);
         });
-        project.addEventListener('toggle', () => {
-            if (!project.open) showDemo(false);
-        });
-        demo.addEventListener('error', () => {
-            showDemo(false);
-            toggle.textContent = 'Retry demo';
-        }, true);
     },
 
     setupEventListeners() {

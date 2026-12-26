@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"></noscript>
 
-    <link rel="stylesheet" href="styles.css?v=berkeley">
+    <link rel="stylesheet" href="styles.css?v=project-demos">
     <link rel="stylesheet" href="berkeley.css">
     <noscript><style>.reveal, #site-logo, .side-nav-links, .hero-card { opacity: 1 !important; transform: none !important; }</style></noscript>
 </head>
@@ -310,15 +310,16 @@
                             <ul>
                                 <li>Built a <strong>native macOS voice assistant</strong> with a global push-to-talk shortcut and a live microphone indicator.</li>
                                 <li>Streamed speech through <strong>LiveKit and OpenAI Realtime</strong> to run approved actions such as opening apps and the IRDX workspace.</li>
-                                <li>Saved action outcomes in <strong>local PostgreSQL</strong> so the History tab can show them across restarts.</li>
+                                <li>Saved action outcomes in <strong>local PostgreSQL</strong> so the History tab can show them across restarts; isolated failures between concurrently executed actions.</li>
                             </ul>
                             <div class="project-actions">
-                                <button type="button" id="keni-demo-toggle" aria-controls="keni-demo" aria-expanded="false" hidden>Play demo</button>
-                                <a href="images/keni-demo.gif" target="_blank" rel="noopener">Open demo GIF ↗</a>
+                                <button type="button" id="keni-demo-toggle" data-demo-toggle aria-controls="keni-demo" aria-expanded="false" hidden>Play demo</button>
+                                <a href="images/keni-demo-recruiting.gif" target="_blank" rel="noopener">Open demo GIF ↗</a>
                             </div>
-                            <div id="keni-demo" hidden></div>
-                            <template id="keni-clip">
-                                <img src="images/keni-demo.gif" width="704" height="528" alt="Keni opens IRDX in VS Code by voice, then shows the completed action in History.">
+                            <p class="demo-note">Illustrative UI walkthrough followed by actual offline action-runner events with mocked external integrations.</p>
+                            <div id="keni-demo" class="project-demo" style="--demo-width: 900px; --demo-ratio: 900 / 670" hidden></div>
+                            <template data-demo-clip>
+                                <img src="images/keni-demo-recruiting.gif" width="900" height="670" alt="Keni illustrative UI walkthrough followed by actual local action-runner events: mock Spotify fails independently of mock editor launch.">
                             </template>
                         </div>
                     </details>
@@ -332,6 +333,31 @@
                             <div class="project-actions">
                                 <a href="/97studio/" target="_blank" rel="noopener">Visit 97 Studio ↗</a>
                             </div>
+                        </div>
+                    </details>
+                    <details class="project reveal">
+                        <summary>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l3 5 3-2v12h6V9l3 2 3-5-5-3a4 4 0 0 1-8 0z"/></svg>
+                            <span><strong>myclos.et</strong>An interactive 3D clothing-size comparison prototype.</span>
+                            <span class="project-date">Dec 2026</span>
+                        </summary>
+                        <div class="project-body">
+                            <p class="tech-stack">C++17, OpenGL, GLFW, Dear ImGui</p>
+                            <ul>
+                                <li>Co-developed a native virtual fitting room with <strong>adjustable avatar measurements</strong>, garment combinations and size-chart comparisons.</li>
+                                <li>Implemented cloth simulation and garment contact handling; added regression coverage for face-only mesh intersections.</li>
+                                <li>Visualizes simulated drape and stretch to explore different fitting configurations.</li>
+                            </ul>
+                            <div class="project-actions">
+                                <button type="button" data-demo-toggle aria-controls="mycloset-demo" aria-expanded="false" hidden>Play demo</button>
+                                <a href="images/mycloset-demo.gif" target="_blank" rel="noopener">Open demo GIF ↗</a>
+                                <a href="https://kkphamm.github.io/myclos.et/" target="_blank" rel="noopener">Project report ↗</a>
+                            </div>
+                            <p class="demo-note">Native app replay and size comparisons from a team research prototype. Not a physically validated fit recommendation.</p>
+                            <div id="mycloset-demo" class="project-demo" style="--demo-width: 960px; --demo-ratio: 960 / 680" hidden></div>
+                            <template data-demo-clip>
+                                <img src="images/mycloset-demo.gif" width="960" height="680" alt="Native myclos.et fitting room replay showing adjustable measurements, garment size comparisons and strain visualization.">
+                            </template>
                         </div>
                     </details>
                     <details class="project reveal">
@@ -485,7 +511,7 @@
         <button type="button" autofocus>Skip</button>
         <button id="technique-sound" type="button" hidden>Mute</button>
     </dialog>
-    <script src="script.js?v=berkeley" defer></script>
+    <script src="script.js?v=project-demos" defer></script>
     <script src="vendor/blobatar/index.js"></script>
     <script src="vendor/blobatar/expression.js"></script>
     <script src="blob-companion.js?v=berkeley"></script>
