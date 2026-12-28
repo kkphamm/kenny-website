@@ -9,6 +9,7 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const clayzoBlob = new Image();
+    const blobTile = 192;
     const scriptUrl = new URL(document.currentScript.src);
     const clayzoBlobSrc = new URL(`courtyard/blob-flight/gojo.webp${scriptUrl.search}`, scriptUrl);
     const loadClayzoBlob = () => { if (!clayzoBlob.src) clayzoBlob.src = clayzoBlobSrc; };
@@ -329,17 +330,19 @@
         const zoom = 1.48 + 1.56 * rise + pull * .49 - flick * .4;
         ctx.scale(zoom, zoom);
         ctx.translate(-51, -48);
-        const clayzoReady = clayzoBlob.complete && clayzoBlob.naturalWidth > 0;
+        const clayzoReady = clayzoBlob.complete && clayzoBlob.naturalWidth === blobTile * 8 && clayzoBlob.naturalHeight === blobTile * 6;
         if (clayzoReady) {
-            ctx.drawImage(clayzoBlob, -7, -10, 116, 116);
+            const frame = Math.floor(t * 20) % 48;
+            ctx.drawImage(clayzoBlob, frame % 8 * blobTile, Math.floor(frame / 8) * blobTile,
+                blobTile, blobTile, -7, -10, 116, 116);
         } else {
             const skin = ctx.createLinearGradient(17, 0, 85, 0);
-            skin.addColorStop(0, '#edf4ff');
-            skin.addColorStop(.27, '#fff');
-            skin.addColorStop(1, '#dce3ed');
+            skin.addColorStop(0, '#d5e4ae');
+            skin.addColorStop(.27, '#b9cd93');
+            skin.addColorStop(1, '#849b65');
             ctx.fillStyle = skin;
             ctx.fill(body);
-            ctx.strokeStyle = '#fff';
+            ctx.strokeStyle = '#e6efce';
             ctx.lineWidth = .85;
             ctx.stroke(body);
             ctx.fillStyle = '#171021';

@@ -1,12 +1,14 @@
 const { blobatar } = window.Blobatar;
 const { wink } = window.BlobatarExpression;
 
-const SECTION_IDS = ["hero-section", "about", "experience", "projects", "contact"];
+const SECTION_IDS = ["hero-section", "about", "projects", "experience", "contact"];
 const STEP_LENGTH = 180;
-const SPEED = 450; // pixels of path per second
-const CROSSING_SPEED = 300;
+const TRAVEL_RATE = 1.75;
+const SPEED = 450 * TRAVEL_RATE; // pixels of path per second
+const CROSSING_SPEED = 300 * TRAVEL_RATE;
 const HOP_HEIGHT = 34;
 const LIGHT_STEPS = 3;
+const BANKS = [[.77, .21, .28], [.86, .29, .14], [.69, .12, .34]];
 const LINES = ["Hey, I'm Blob!", "Your journey companion", "Scroll to adventure!"];
 const MESSAGE = "Hey, I'm Blob, your website journey companion. Scroll to adventure with me!";
 const END_MESSAGE = "we made it to the end, yay!";
@@ -14,6 +16,7 @@ const END_MESSAGE = "we made it to the end, yay!";
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sections = SECTION_IDS.map((id) => document.getElementById(id));
 const footerCopy = document.querySelector(".footer-copy");
+const footerHeading = document.querySelector(".footer-heading");
 
 const blob = document.createElement("div");
 blob.id = "blob-companion";
@@ -63,12 +66,11 @@ let routePath = "";
 let startY = 0;
 let endY = 0;
 let compact = false;
-let skipCrossing = Math.floor(Math.random() * 3);
+let route = Math.floor(Math.random() * BANKS.length);
 const heights = new Map();
 
 function chooseRoute() {
-    // Cross twice in the three section gaps. Vary which gap gets a quiet turn.
-    skipCrossing = (skipCrossing + 1 + Math.floor(Math.random() * 2)) % 3;
+    route = (route + 1 + Math.floor(Math.random() * 2)) % BANKS.length;
 }
 
 function pointAt(distance) {
@@ -100,41 +102,54 @@ function distanceAtY(y) {
 function buildRoute() {
     const width = window.innerWidth;
     compact = width < 1000;
-    const edge = compact ? 14 : 30;
-    const clearance = compact ? 24 : 38;
+    const scroll = window.scrollY;
     const hero = document.getElementById("hero-card").getBoundingClientRect();
-    const footer = footerCopy.getBoundingClientRect();
-    const endX = footer.right + (compact ? 24 : 50);
-    endY = footer.top + footer.height / 2 + window.scrollY;
-    startY = hero.bottom + window.scrollY + (compact ? 46 : 54);
+    const footer = footerHeading.getBoundingClientRect();
+    const endX = Math.max(32, footer.left + footer.width * .16);
+    endY = footer.top + footer.height * .68 + scroll;
+    startY = hero.bottom + scroll + (compact ? 46 : 54);
     let x = (hero.left + hero.right) / 2 - 110;
     let y = startY;
     let path = `M${x} ${y}`;
-    let left = true;
-    for (const [i, section] of sections.slice(1).entries()) {
-        const box = section.querySelector(".section-inner, .contact-container").getBoundingClientRect();
-        const top = box.top + window.scrollY - clearance;
-        const bottom = box.bottom + window.scrollY + clearance + (compact ? 22 : HOP_HEIGHT);
-        if (i && i - 1 !== skipCrossing && top > y) left = !left;
-
-        // Both control points stay in the gutter, even on a narrow phone.
-        const gutter = left ? box.left : width - box.right;
-        const inset = Math.max(edge, Math.min(gutter / 2, gutter - clearance));
-        const lane = left ? inset : width - inset;
-        const outer = left ? Math.max(edge, inset - 100) : Math.min(width - edge, lane + 100);
-        const bend = y + (top - y) * (i ? .5 : .22);
-        path += ` C${x} ${bend} ${lane} ${bend} ${lane} ${top}`;
-        const mid = (top + bottom) / 2;
-        path += ` C${lane} ${top + 65} ${outer} ${mid - 60} ${outer} ${mid}`;
-        path += ` S${lane} ${bottom - 65} ${lane} ${bottom}`;
-        x = lane;
-        y = bottom;
+    function glideTo(nextX, nextY, timing = .5) {
+        nextY = Math.max(y, nextY);
+        const bend = y + (nextY - y) * timing;
+        path += ` C${x} ${bend} ${nextX} ${bend} ${nextX} ${nextY}`;
+        x = nextX;
+        y = nextY;
     }
-    // Stay left of the footer links until the campus illustration begins.
-    const approach = endY - (width <= 350 ? 42 : 80);
-    const rail = Math.min(x, Math.max(edge, width * .03));
-    path += ` C${x} ${y + 24} ${rail} ${y + 44} ${rail} ${y + 70}`;
-    path += ` L${rail} ${approach} C${rail} ${approach + 12} ${endX} ${approach + 4} ${endX} ${approach + 16} L${endX} ${endY}`;
+    if (width > 800) {
+        const [about, projects, experience, contact] = sections.slice(1);
+        const [room, portrait, cup] = BANKS[route];
+        const story = about.querySelector('.story').getBoundingClientRect();
+        const windowEdge = about.querySelector('.section-inner').getBoundingClientRect().right;
+        glideTo(windowEdge + 32, story.top + scroll - 44, .36);
+        glideTo(width * room, story.top + scroll + story.height * .55, .4);
+        glideTo(windowEdge + 40, story.bottom + scroll + 12, .66);
+
+        for (const [section, listSelector, photoInset] of [[projects, '.project-list', 1 - portrait], [experience, '.jobs', portrait]]) {
+            const inner = section.querySelector('.section-inner').getBoundingClientRect();
+            const column = section.querySelector('.chapter').getBoundingClientRect();
+            const photo = section.querySelector('.chap-photo').getBoundingClientRect();
+            const list = section.querySelector(listSelector).getBoundingClientRect();
+            const listOnRight = list.left > column.left;
+            const gutter = listOnRight ? (column.right + list.left) / 2 : (list.right + column.left) / 2;
+            // Sticky headings move at runtime. Route against the photo's original bed in the grid.
+            const top = inner.top + (photo.top - column.top) + scroll;
+            glideTo(gutter, inner.top + scroll - 46, .4);
+            glideTo(gutter, top + 12);
+            glideTo(photo.left + photo.width * photoInset, top + photo.height * .34, .57);
+            glideTo(gutter, top + photo.height * .83, .4);
+            glideTo(gutter, inner.bottom + scroll + 38);
+        }
+
+        const drink = contact.querySelector('.drink').getBoundingClientRect();
+        const note = contact.querySelector('.contact-container > div').getBoundingClientRect();
+        glideTo((note.right + drink.left) / 2, drink.top + scroll + drink.height * .24, .45);
+        glideTo(drink.left + drink.width * cup, drink.top + scroll + drink.height * .7, .56);
+        glideTo(drink.left + drink.width * .08, drink.bottom + scroll - 12, .45);
+    }
+    glideTo(endX, endY, .64);
     if (path === routePath) return false;
     routePath = path;
     heights.clear();
@@ -212,7 +227,7 @@ function startEnd() {
 function render(moving = false) {
     const { x, y } = pointAt(distance);
     const remaining = Math.abs(target - distance);
-    const phase = (distance % STEP_LENGTH) / STEP_LENGTH;
+    const phase = (distance / (STEP_LENGTH * TRAVEL_RATE)) % 1;
     const settling = !reduced && !moving && !hovering && landingProgress < 1;
     // Flatten the arc while catching up after a fast scroll or navigation jump.
     let hop = reduced || !moving ? 0 : Math.sin(phase * Math.PI) * Math.min(1, remaining / STEP_LENGTH, 360 / remaining);
@@ -220,6 +235,8 @@ function render(moving = false) {
 
     blob.style.setProperty("--bx", `${x}px`);
     blob.style.setProperty("--by", `${y - hop * (compact ? 22 : HOP_HEIGHT)}px`);
+    blobVisual.style.setProperty("--bscale", String(1 + hop * .08));
+    blobVisual.style.setProperty("--brot", `${Math.cos(phase * Math.PI) * hop * (dir * 12)}deg`);
     shadow.style.setProperty("--sx", `${x}px`);
     shadow.style.setProperty("--sy", `${y + (compact ? 15 : 24)}px`);
     shadow.style.setProperty("--sscale", String(Math.max(0.2, 1 - hop * 0.65)));
@@ -364,7 +381,7 @@ function showCompanion() {
     render();
 }
 
-if (!footerCopy || sections.some((section, i) => !section || !(i ? section.querySelector(".section-inner, .contact-container") : document.getElementById("hero-card")))) {
+if (!footerCopy || !footerHeading || sections.some((section) => !section)) {
     [track, ...lights, shadow, blob].forEach((element) => { element.hidden = true; });
 } else {
     rebuild();
@@ -395,6 +412,7 @@ if (!footerCopy || sections.some((section, i) => !section || !(i ? section.query
         const observer = new window.ResizeObserver(rebuild);
         observer.observe(document.body);
         observer.observe(footerCopy);
+        observer.observe(footerHeading);
     }
     if (reduced) {
         lights.forEach((light) => { light.style.display = "none"; });

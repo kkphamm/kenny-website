@@ -88,7 +88,22 @@ summary:hover{color:var(--link)}
 @keyframes settle{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
 .welcome{animation:settle .85s var(--ease)}
 .blob-flight{position:absolute;top:0;left:0;z-index:2;pointer-events:none;transform-origin:top left}
+.blob-flight.in-front{z-index:4}
 .blob-flying .welcome{position:relative;z-index:3}
+.blob-flying .pane{
+  --window-closed:calc(1 - var(--window-open,0));
+  clip-path:inset(0 calc(2% * var(--window-closed)) calc(100% * var(--window-closed)));
+  translate:0 calc(18px * var(--window-closed))
+}
+.blob-flying .pane img{scale:calc(1 + .08 * var(--window-closed))}
+.hero-blob{display:none}
+@media(max-width:800px), (hover:none) and (pointer:coarse) and (max-height:500px){
+  .hero-blob{display:block;position:absolute;z-index:5;top:calc(100svh - 93px);left:calc(50% + 24px);width:62px;aspect-ratio:1;translate:-50% -50%;background:url(blob-flight/rest-light.webp?v=5) center/contain no-repeat;pointer-events:none}
+  .visit:has(.blob-flying) .hero-blob,.hero-blob.scrolled-away{visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+  .visit:not(:has(.blob-flying)) .hero-blob{animation:nudge 5.4s ease-in-out infinite}
+}
 .matcha-loader{display:none;--loader-fill:#607c3a}
 [data-hero-pending] .matcha-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:.55rem;background:var(--bg)}
 [data-hero-pending] body>:not(.matcha-loader){visibility:hidden}
@@ -99,12 +114,6 @@ summary:hover{color:var(--link)}
 .matcha-loader progress::-webkit-progress-bar{background:var(--border);border-radius:inherit}
 .matcha-loader progress::-webkit-progress-value{background:var(--loader-fill);border-radius:inherit}
 .matcha-loader progress::-moz-progress-bar{background:var(--loader-fill);border-radius:inherit}
-.matcha-loader p{margin:0;font-size:.875rem;color:var(--text-secondary)}
-@media(prefers-reduced-motion:no-preference){
-  .garden .lobby:not(.blob-flying) .panes{transition:opacity .76s var(--ease)}
-  .blob-flying .panes{visibility:hidden;opacity:0}
-}
-
 /* The three views share a frame. Select one to give it more space. */
 .garden .welcome{display:grid;grid-template-columns:42% 58%;width:86vw;max-width:1730px;align-items:center}
 .garden .panes{order:2;height:clamp(415px,66svh,820px);transform:translateX(calc(var(--roll,0) * 16vw)) scale(calc(1 + .21 * var(--roll,0)));transform-origin:center left}
@@ -127,16 +136,13 @@ summary:hover{color:var(--link)}
 #blob-companion .blob-message{display:none}
 #blob-companion svg g[fill="#e4d5c4"]{fill:var(--blob);transition:fill .5s}
 #blob-companion .blob-visual svg{filter:drop-shadow(0 4px 4px #1e120943)}
-.blob-visual :is(.blob-rest,.blob-idle){display:none;width:100%;height:100%}
-[data-theme=light] .blob-rest[data-theme=light],
-[data-theme=dark] .blob-rest[data-theme=dark]{display:block}
-[data-theme=light] .blob-visual:has(.blob-rest[data-theme=light]) svg,
-[data-theme=light] .blob-visual:has(.blob-rest[data-theme=light])::before,
-[data-theme=dark] .blob-visual:has(.blob-rest[data-theme=dark]) svg{display:none}
+.blob-visual .blob-rest{display:block;width:100%;height:100%}
+.blob-visual .blob-idle,.hero-blob .blob-idle{display:none;width:100%;height:100%}
+.blob-visual:has(.blob-rest) svg,.blob-visual:has(.blob-rest)::before{display:none}
 @media(prefers-reduced-motion:no-preference){
-  [data-theme=light] .blob-idle[data-theme=light],
-  [data-theme=dark] .blob-idle[data-theme=dark]{display:block}
-  .blob-visual .blob-rest:has(+ .blob-idle){display:none}
+  :is(.blob-visual,.hero-blob.idle-in-view:not(.scrolled-away)) .blob-idle{display:block}
+  .hero-blob.idle-in-view:not(.scrolled-away):has(.blob-idle){background-image:none}
+  .blob-visual:has(.blob-idle) :is(.blob-rest,svg),.blob-visual:has(.blob-idle)::before{display:none}
 }
 #blob-companion:not([hidden]){cursor:pointer}
 #blob-companion.sipping .blob-visual:after{content:"";position:absolute;right:10%;bottom:6%;width:47%;aspect-ratio:1;background:url(../images/blob-matcha.svg) center/contain no-repeat;z-index:2}
@@ -331,6 +337,7 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
   border-left:none;border-right:var(--seam) solid var(--bg)
 }
 .garden #experience .shutter:before{left:auto;right:20%}
+.garden #projects .chapter{z-index:43}
 .garden .drink img{transform:scale(calc(1 + .12 * var(--remaining,0)));transform-origin:center 68%}
 .garden .bar{background:var(--bg)}
 .garden .blob-light{background:var(--blob);box-shadow:none}
@@ -348,7 +355,7 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
 .footer-heading h2{position:relative;z-index:1}
 .footer-flight{position:absolute;top:50%;left:50%;width:calc(100% + 3.8rem);aspect-ratio:320/192;z-index:0;transform:translate(-50%,-50%);pointer-events:none}
 .footer-flight.in-front{z-index:2}
-.footer-flight canvas{position:absolute;top:0;left:0;width:35%;height:auto}
+.footer-flight canvas{position:absolute;top:0;left:0;width:35%;height:auto;transform-origin:top left}
 .footer-flight[hidden]{display:none}
 .garden:has(.footer-flight:not([hidden])) :is(#blob-companion,#blob-shadow,.blob-light){visibility:hidden}
 @media(prefers-reduced-motion:reduce){

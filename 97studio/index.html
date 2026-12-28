@@ -6,10 +6,23 @@
 <meta name="theme-color" content="#f5f5ed">
 <meta name="description" content="Explore café website concepts by Kenny Pham, from Kyoto and Tokyo to California. Compare mobile and desktop designs and try each site.">
 <link rel="canonical" href="https://kennypham.tech/97studio/">
-<link rel="stylesheet" href="../courtyard/theme.css">
+<script>
+{
+  let theme
+  const navigation = performance.getEntriesByType('navigation')[0]
+  if (navigation?.type === 'navigate' && document.referrer.startsWith(`${location.origin}/`)) {
+    try { theme = sessionStorage.getItem('kenny-theme') } catch {}
+  }
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = Math.random() < .5 ? 'light' : 'dark'
+    try { sessionStorage.setItem('kenny-theme', theme) } catch {}
+  }
+  document.documentElement.dataset.theme = theme
+}
+</script>
+<link rel="stylesheet" href="../courtyard/theme.css?v=green-blob">
 <link rel="icon" href="../images_webp/bonsai.webp">
 <title>97 Studio — Café websites by Kenny Pham</title>
-<script>try{if(sessionStorage.getItem('kenny-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <style>
 @font-face{font-display:swap;font-family:Display;src:url(media/serif.woff2)}
 @font-face{font-display:swap;font-family:Display;src:url(media/italic.woff2);font-style:italic}
@@ -38,8 +51,7 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
 #theme:hover{background:var(--wash)}
 [data-theme=light] .sun,[data-theme=dark] .moon{display:none}
 .blob{position:relative;isolation:isolate;width:clamp(50px,4.6vw,68px);min-width:44px;min-height:44px;touch-action:manipulation;line-height:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
-.blob::before{content:"";position:absolute;z-index:-1;left:47%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-53%);background:url(../courtyard/blob-flight/idle-light.webp?v=2) center/contain no-repeat;pointer-events:none}
-[data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/idle-dark.webp?v=2)}
+.blob::before{content:"";position:absolute;z-index:-1;left:47%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-53%);background:url(../courtyard/blob-flight/idle-light.webp?v=5) center/contain no-repeat;pointer-events:none}
 .blob svg{display:block;width:100%;overflow:visible;transform:rotate(5deg);pointer-events:none}
 .bowl{transform-origin:69px 66px}
 .rim{transform-origin:20px 14px}
@@ -56,8 +68,7 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
 }
 @keyframes tilt{0%,28%,77%,100%{transform:none}46%,61%{transform:scaleY(.35)}}
 @media(prefers-reduced-motion:reduce){
- .blob::before{background-image:url(../courtyard/blob-flight/rest-light.webp?v=2)}
- [data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/rest-dark.webp?v=2)}
+ .blob::before{background-image:url(../courtyard/blob-flight/rest-light.webp?v=5)}
  .blob.sipping *{animation:none!important}
  .sipping .bowl{transform:translate(-17px,-10px) rotate(-7deg)}
  .sipping .rim{transform:scaleY(.45)}
@@ -462,7 +473,7 @@ themeButton.onclick=()=>{
  if(!document.startViewTransition||quiet.matches)return switchTheme();
  const rect=themeButton.getBoundingClientRect();
  root.style.setProperty('--theme-origin',(rect.left+rect.width/2)+'px '+(rect.top+rect.height/2)+'px');
- document.startViewTransition(switchTheme)
+ document.startViewTransition(switchTheme).ready.catch(()=>{})
 };
 
 theme();
@@ -557,10 +568,14 @@ function device(desktop){
  if(innerWidth>540)return resize();
  morph(resize)
 }
+let deviceTransition;
 function morph(resize){
  if(quiet.matches||!document.startViewTransition)return resize();
  root.classList.add('morph');
- document.startViewTransition(resize).finished.then(()=>root.classList.remove('morph'))
+ const transition=deviceTransition=document.startViewTransition(resize);
+ transition.ready.catch(()=>{});
+ const finish=()=>{if(deviceTransition===transition)root.classList.remove('morph')};
+ transition.finished.then(finish,finish)
 }
 $('mobileView').onclick=()=>device(false);
 $('desktopView').onclick=()=>device(true);
@@ -618,6 +633,7 @@ function resizeView(){
 }
 function render(){
  stopFilm();
+ movie=false;
  const [key,name,place,letters]=project;
  $('variants').hidden=compare||letters.length===1;
  $('variants').replaceChildren(...[...letters].map((c,i)=>{const b=document.createElement('button');b.textContent=c;b.setAttribute('aria-label','Design '+c);b.onclick=()=>{variant=i;show()};return b}));
@@ -642,7 +658,7 @@ function changeView(phone){
 $('desk').onclick=()=>changeView(false);
 $('phone').onclick=()=>changeView(true);
 $('close').onclick=()=>demo.close();
-demo.onclose=()=>{movie=false;stopFilm();$('live').removeAttribute('src')};
+demo.onclose=()=>{if(demo.open)return;movie=false;stopFilm();$('live').removeAttribute('src')};
 quiet.onchange=()=>{if(quiet.matches&&demo.open&&compare)slide(48)};
 </script>
 </body></html>

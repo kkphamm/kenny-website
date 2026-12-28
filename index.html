@@ -20,7 +20,18 @@
   <link rel="icon" href="images_webp/bonsai.webp">
   <script>
     const root = document.documentElement
-    try { if (sessionStorage.getItem('kenny-theme') === 'dark') root.dataset.theme = 'dark' } catch {}
+    {
+      let theme
+      const navigation = performance.getEntriesByType('navigation')[0]
+      if (navigation?.type === 'navigate' && document.referrer.startsWith(`${location.origin}/`)) {
+        try { theme = sessionStorage.getItem('kenny-theme') } catch {}
+      }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = Math.random() < .5 ? 'light' : 'dark'
+        try { sessionStorage.setItem('kenny-theme', theme) } catch {}
+      }
+      root.dataset.theme = theme
+    }
     if ('IntersectionObserver' in window) root.dataset.defer = ''
     let heroBootTimeout
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -36,16 +47,15 @@
     history.scrollRestoration = 'manual'
   </script>
   <link rel="preload" as="image" href="courtyard/matcha-loader/whisk.svg" media="(prefers-reduced-motion: no-preference)">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=blob-routes">
   <link rel="stylesheet" href="berkeley.css">
-  <link rel="stylesheet" href="courtyard/theme.css">
-  <link rel="stylesheet" href="courtyard/portfolio.css?v=cafe-window">
+  <link rel="stylesheet" href="courtyard/theme.css?v=green-blob">
+  <link rel="stylesheet" href="courtyard/portfolio.css?v=blob-route-3">
 </head>
 <body id="top">
   <div class="matcha-loader">
     <div class="matcha-loader-art" aria-hidden="true"></div>
-    <progress value="0" aria-labelledby="matcha-loader-label"></progress>
-    <p id="matcha-loader-label" role="status">Booting up the site…</p>
+    <progress value="0" aria-label="Loading"></progress>
   </div>
   <a class="skip" href="#projects">Skip to projects</a>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -114,6 +124,7 @@
           </div>
         </div>
       </div>
+      <div class="hero-blob" aria-hidden="true"></div>
       <section id="about">
         <div class="section-inner">
           <div class="story">
@@ -376,9 +387,9 @@
     </dialog>
   <script defer src="vendor/blobatar/index.js"></script>
   <script defer src="vendor/blobatar/expression.js"></script>
-  <script defer src="blob-companion.js?v=2"></script>
-  <script defer src="campanile.js?v=2"></script>
-  <script defer src="courtyard/portfolio.js?v=2"></script>
+  <script defer src="blob-companion.js?v=5"></script>
+  <script defer src="campanile.js?v=5"></script>
+  <script defer src="courtyard/portfolio.js?v=blob-route-3"></script>
     <!-- Cloudflare Web Analytics -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4c2a923e79ad4164bd56944e89d08b8d"}'></script>
     <!-- End Cloudflare Web Analytics -->

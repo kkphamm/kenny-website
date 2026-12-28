@@ -6,7 +6,7 @@ const source = fs.readFileSync(`${__dirname}/blob-companion.js`, "utf8");
 const sectionTops = [0, 950, 2500, 3900, 5500];
 const contentHeights = [500, 1050, 900, 1150, 800];
 
-function run(reduced = false, pointAtLength = distance => ({ x: 610 + distance * 240 / 9000, y: 654 + distance * 6411 / 9000 })) {
+function run(reduced = false, pointAtLength = distance => ({ x: 610 + distance * 240 / 9000, y: 654 + distance * 6411 / 9000 }), random = Math.random) {
     const nodes = [];
     const frames = [];
     const windowEvents = new Map();
@@ -43,27 +43,40 @@ function run(reduced = false, pointAtLength = distance => ({ x: 610 + distance *
         };
     }
     const sections = new Map(sectionTops.map((top, i) => {
-        const content = { ...element(), getBoundingClientRect: () => ({
-            top: top + 100 - window.scrollY,
-            bottom: top + 100 + contentHeights[i] - window.scrollY,
-            left: (window.innerWidth - (i === 0 ? 850 : 1100)) / 2,
-            right: (window.innerWidth + (i === 0 ? 850 : 1100)) / 2,
-        }) };
-        return [["hero-section", "about", "experience", "projects", "contact"][i], {
-            querySelector: () => content,
+        const rect = (left, width, offset = 0, height = contentHeights[i]) => ({ ...element(), getBoundingClientRect: () => ({
+            top: top + 100 + offset - window.scrollY, bottom: top + 100 + offset + height - window.scrollY,
+            left, right: left + width, width, height,
+        }) });
+        const content = i === 0 ? {
+            ...element(), getBoundingClientRect: () => rect((window.innerWidth - 850) / 2, 850).getBoundingClientRect(),
+        } : rect(170, i === 1 ? 570 : 1100);
+        const column = i === 2 ? 170 : 930;
+        const parts = {
+            ".story": rect(170, 490, 190, 420),
+            ".chapter": rect(column, 340, 0, 435),
+            ".chap-photo": rect(column, 340, 105, 330),
+            ".project-list": rect(610, 660),
+            ".jobs": rect(170, 660),
+            ".contact-container > div": rect(170, 660, 280, 280),
+            ".drink": rect(930, 340, 60, 660),
+        };
+        return [["hero-section", "about", "projects", "experience", "contact"][i], {
+            querySelector: selector => parts[selector] ?? content,
             getBoundingClientRect: () => ({ bottom: top + contentHeights[i] + 200 - window.scrollY }),
         }];
     }));
     const footerCopy = { getBoundingClientRect: () => ({ top: 7050 - window.scrollY, height: 30, right: window.innerWidth / 2 + 80 + footerExtra }) };
+    const footerHeading = { getBoundingClientRect: () => ({ top: 7031 - window.scrollY, height: 50, left: 786 + footerExtra, width: 400 }) };
     const document = {
         documentElement: { scrollHeight: 7200 },
         getElementById: (id) => id === "hero-card" ? sections.get("hero-section").querySelector() : sections.get(id),
-        querySelector: (selector) => selector === ".footer-copy" ? footerCopy : null,
+        querySelector: selector => selector === ".footer-copy" ? footerCopy : selector === ".footer-heading" ? footerHeading : null,
         createElement: element,
         createElementNS: element,
         body: { append: (...items) => nodes.push(...items) },
     };
     vm.runInNewContext(source, {
+        Math: Object.assign(Object.create(Math), { random }),
         window, document, performance: { now: () => now }, requestAnimationFrame: (frame) => frames.push(frame),
         setTimeout: (fn, delay) => { const timer = { fn, delay, active: true }; timeouts.push(timer); return timer; },
         clearTimeout: (timer) => { timer.active = false; },
@@ -113,16 +126,25 @@ page.intervals[0].fn();
 assert.equal(typed.textContent, "H");
 const path = track.children[0].d;
 assert.match(path, /^M610 654 C/); // land 54px below the card, left of center
-assert.match(path, / L850 7065$/);
+assert.match(path, / 850 7065$/);
 page.setFooterExtra(20);
-assert.match(track.children[0].d, / L870 7065$/);
+assert.match(track.children[0].d, / 870 7065$/);
 page.setFooterExtra(0);
 assert.equal(track.children[0].d, path);
-const lanes = [...path.matchAll(/ S([\d.]+) [\d.]+ ([\d.]+) ([\d.]+)/g)].map(match => Number(match[2]));
-assert.equal(lanes.length, 4);
-assert.ok(lanes.every(x => x <= 132 || x >= 1308));
-assert.equal(lanes.filter((x, i) => i && x !== lanes[i - 1]).length, 2);
-assert.equal(lanes.at(-1), lanes[0]); // return to the left for the footer
+const variants = [0, .4, .8].map(seed => run(false, undefined, () => seed).nodes[0].children[0].d);
+assert.equal(new Set(variants).size, 3);
+for (const route of variants) {
+    const segments = [...route.matchAll(/[MC]([^MC]+)/g)].map(match => match[1].trim().split(/\s+/).map(Number));
+    const heights = segments.flatMap(values => values.filter((_, index) => index % 2 === 1));
+    assert.ok(heights.every((value, index) => !index || value >= heights[index - 1]));
+    const stops = segments.map(values => values.at(-2));
+    assert.ok(stops[2] > 740 && stops[2] < 1440); // About's open window beside the story
+    assert.ok(stops[6] > 170 && stops[6] < 510); // Projects photo and its column gap
+    assert.equal(stops[7], 560);
+    assert.ok(stops[11] > 930 && stops[11] < 1270); // Experience photo and its mirrored gap
+    assert.equal(stops[12], 880);
+    assert.ok(stops[15] > 930 && stops[15] < 1270); // Contact photo, away from the email link
+}
 assert.equal(first.styles.get("--lopacity"), "0"); // idle dots are hidden
 
 page.window.scrollY = 6200;
@@ -146,7 +168,8 @@ nearby.reveal();
 nearby.window.scrollY = 100;
 nearby.step();
 assert.equal(shadow.styles.get("--sy"), nearby.nodes[4].styles.get("--sy")); // both jumps move one step at the same speed
-assert.ok(Math.abs(parseFloat(shadow.styles.get("--sy")) - beforeMove - 450 * .05 * 6411 / 9000) < 1e-9);
+assert.ok(Math.abs(parseFloat(shadow.styles.get("--sy")) - beforeMove - 787.5 * .05 * 6411 / 9000) < 1e-9);
+assert.ok(Number(visual.styles.get("--bscale")) > 1 && Number(visual.styles.get("--bscale")) <= 1.08);
 blob.events.get("pointerenter")({ pointerType: "touch" });
 assert.equal(shadow.classes.has("is-hovered"), false);
 blob.events.get("pointerenter")({ pointerType: "mouse" });
@@ -156,6 +179,7 @@ assert.equal(first.styles.get("--lopacity"), "0");
 assert.equal(bubble.hidden, true); // hovering during a journey does not restart speech
 assert.equal(shadow.styles.get("--sscale"), "1");
 assert.equal(shadow.styles.get("--sopacity"), "0.8");
+assert.equal(visual.styles.get("--bscale"), "1");
 assert.equal(parseFloat(shadow.styles.get("--sy")) - parseFloat(blob.styles.get("--by")), 24);
 blob.events.get("pointerleave")();
 assert.equal(shadow.classes.has("is-hovered"), false);
@@ -243,7 +267,7 @@ const crossingBlob = crossing.nodes[5];
 crossing.reveal();
 crossing.window.scrollY = 6300;
 crossing.step();
-assert.equal(parseFloat(crossingBlob.styles.get("--bx")) - 610, 300 * .05);
+assert.equal(parseFloat(crossingBlob.styles.get("--bx")) - 610, 525 * .05);
 
 const reflow = run();
 const reflowBlob = reflow.nodes[5];
