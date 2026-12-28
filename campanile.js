@@ -8,6 +8,9 @@
     const [body, eye, wink] = Array.from(paths, path => new Path2D(path.getAttribute('d')));
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const clayzoBlob = new Image();
+    const clayzoBlobSrc = new URL('courtyard/blob-flight/gojo.webp', document.currentScript.src);
+    const loadClayzoBlob = () => { if (!clayzoBlob.src) clayzoBlob.src = clayzoBlobSrc; };
 
     const blue = '#168aff', red = '#ff2149', purple = '#a152ff';
     const tau = Math.PI * 2;
@@ -25,6 +28,7 @@
     };
 
     function glow(x, y, radius, color) {
+        if (radius <= 0) return;
         const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
         light.addColorStop(0, color);
         light.addColorStop(1, color.slice(0, 7) + '00');
@@ -94,6 +98,8 @@
     }
 
     // Lift the folded ribbon to reveal Blob's own wink.
+    const clayzoBody = new Path2D();
+    clayzoBody.ellipse(51, 48, 40, 38, 0, 0, tau);
     const ribbon = new Path2D('M13 35 Q47 41 89 33 L89 52 Q52 59 13 54Z');
     const folds = new Path2D('M14 37 Q39 46 83 36 Q53 43 14 40 M21 52 Q45 55 87 46 Q63 54 21 52');
     const crest = new Path2D(`
@@ -109,10 +115,10 @@
         M29 8 Q48 10 54 17 Q44 11 29 8
         M44 22 Q50 29 57 30 L50 20 Q51 27 44 22
         M56 17 Q64 28 77 28 Q68 31 56 17`);
-    function costume(t) {
+    function costume(t, clayzoReady) {
         const lift = step(3.25, 3.98, t);
         ctx.save();
-        ctx.clip(body);
+        ctx.clip(clayzoReady ? clayzoBody : body);
         ctx.translate(0, -17 * lift);
         const silk = ctx.createLinearGradient(24, 38, 26, 56);
         silk.addColorStop(0, '#1c2541');
@@ -144,8 +150,10 @@
 
         ctx.save();
         ctx.globalAlpha *= lift;
-        glow(37, 46, 14 + 2 * Math.sin(8 * t), '#138fff');
-        ctx.translate(37, 46);
+        const eyeX = clayzoReady ? 40 : 37;
+        const eyeY = clayzoReady ? 45 : 46;
+        glow(eyeX, eyeY, 14 + 2 * Math.sin(8 * t), '#138fff');
+        ctx.translate(eyeX, eyeY);
         ctx.rotate(-.1);
         ctx.fillStyle = '#9cffff';
         ctx.beginPath();
@@ -208,7 +216,7 @@
         }
         // Radial streaks gather behind the pinch and peel out on release.
         const charge = step(9.85, 12.1, t);
-        for (let i = 0; i < 112; i++) {
+        for (let i = 0; charge > 0 && i < 112; i++) {
             ctx.rotate(2.4);
             const length = 45 + spread * (.05 + (i * .63 % 1) * .52);
             const phase = (i * .37 + t * .66) % 1;
@@ -320,25 +328,29 @@
         const zoom = 1.48 + 1.56 * rise + pull * .49 - flick * .4;
         ctx.scale(zoom, zoom);
         ctx.translate(-51, -48);
-        const skin = ctx.createLinearGradient(17, 0, 85, 0);
-        skin.addColorStop(0, left ? (pull > .96 ? '#dcc5ff' : '#73c8ff') : '#efe1cf');
-        skin.addColorStop(.27, '#fff2de');
-        skin.addColorStop(.72, '#e4d5c4');
-        skin.addColorStop(1, right ? (pull > .96 ? '#cb9bff' : '#ff7482') : '#d4bba9');
-        ctx.fillStyle = skin;
-        ctx.fill(body);
-        ctx.strokeStyle = '#fff4e4';
-        ctx.lineWidth = .85;
-        ctx.stroke(body);
-        ctx.fillStyle = '#171021';
-        ctx.save();
-        ctx.translate(-4 * look, 0);
-        ctx.fill(eye);
-        ctx.fill(wink);
-        ctx.restore();
+        const clayzoReady = clayzoBlob.complete && clayzoBlob.naturalWidth > 0;
+        if (clayzoReady) {
+            ctx.drawImage(clayzoBlob, -7, -10, 116, 116);
+        } else {
+            const skin = ctx.createLinearGradient(17, 0, 85, 0);
+            skin.addColorStop(0, '#edf4ff');
+            skin.addColorStop(.27, '#fff');
+            skin.addColorStop(1, '#dce3ed');
+            ctx.fillStyle = skin;
+            ctx.fill(body);
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = .85;
+            ctx.stroke(body);
+            ctx.fillStyle = '#171021';
+            ctx.save();
+            ctx.translate(-4 * look, 0);
+            ctx.fill(eye);
+            ctx.fill(wink);
+            ctx.restore();
+        }
         if (rise) {
             ctx.globalAlpha = rise;
-            costume(t);
+            costume(t, clayzoReady);
         }
         ctx.restore();
 
@@ -435,7 +447,10 @@
     }
 
     tower.hidden = false;
+    tower.addEventListener('pointerenter', loadClayzoBlob, { once: true });
+    tower.addEventListener('focus', loadClayzoBlob, { once: true });
     tower.addEventListener('click', () => {
+        loadClayzoBlob();
         stage.style.opacity = '0';
         stage.showModal();
         for (let i = 0; i < 200; i++) {

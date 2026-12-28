@@ -3,7 +3,8 @@ const { wink } = window.BlobatarExpression;
 
 const SECTION_IDS = ["hero-section", "about", "experience", "projects", "contact"];
 const STEP_LENGTH = 180;
-const SPEED = STEP_LENGTH / 0.35; // pixels of path per second
+const SPEED = 225; // pixels of path per second
+const CROSSING_SPEED = 150;
 const HOP_HEIGHT = 34;
 const LIGHT_STEPS = 3;
 const LINES = ["Hey, I'm Blob!", "Your journey companion", "Scroll to adventure!"];
@@ -58,6 +59,7 @@ const lights = Array.from({ length: LIGHT_STEPS }, () => {
 document.body.append(track, ...lights, shadow, blob);
 
 let routeLength = 0;
+let routePath = "";
 let startY = 0;
 let endY = 0;
 let compact = false;
@@ -77,7 +79,12 @@ function targetDistance() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     if (window.scrollY <= 0) return 0;
     if (window.scrollY >= maxScroll - 1) return routeLength;
-    const y = startY + (endY - startY) * window.scrollY / maxScroll;
+    return distanceAtY(startY + (endY - startY) * window.scrollY / maxScroll);
+}
+
+function distanceAtY(y) {
+    if (y <= startY) return 0;
+    if (y >= endY) return routeLength;
     let low = 0;
     let high = routeLength;
     while (high - low > 0.5) {
@@ -91,7 +98,6 @@ function targetDistance() {
 }
 
 function buildRoute() {
-    heights.clear();
     const width = window.innerWidth;
     compact = width < 1000;
     const edge = compact ? 14 : 30;
@@ -129,8 +135,12 @@ function buildRoute() {
     const rail = Math.min(x, Math.max(edge, width * .03));
     path += ` C${x} ${y + 24} ${rail} ${y + 44} ${rail} ${y + 70}`;
     path += ` L${rail} ${approach} C${rail} ${approach + 12} ${endX} ${approach + 4} ${endX} ${approach + 16} L${endX} ${endY}`;
+    if (path === routePath) return false;
+    routePath = path;
+    heights.clear();
     guide.setAttribute("d", path);
     routeLength = guide.getTotalLength();
+    return true;
 }
 
 let distance = 0;
@@ -215,18 +225,19 @@ function render(moving = false) {
     shadow.style.setProperty("--sscale", String(Math.max(0.2, 1 - hop * 0.65)));
     shadow.style.setProperty("--sopacity", String(0.8 - hop * 0.65));
 
+    const showTrail = moving && !hovering && !reduced;
     const lightEnd = remaining <= STEP_LENGTH ? target : distance + dir * STEP_LENGTH;
     for (let k = 0; k < LIGHT_STEPS; k++) {
         const next = lightEnd - dir * (LIGHT_STEPS - k - 1) * STEP_LENGTH / LIGHT_STEPS;
         const dot = lights[k];
-        if (next < 0 || next > routeLength || dir * (next - distance) <= 0) {
+        if (!showTrail || next < 0 || next > routeLength || dir * (next - distance) <= 0) {
             dot.style.setProperty("--lopacity", "0");
             continue;
         }
         const p = pointAt(next);
         dot.style.setProperty("--lx", `${p.x}px`);
         dot.style.setProperty("--ly", `${p.y}px`);
-        dot.style.setProperty("--lopacity", String(moving && !hovering ? 0.55 - k * 0.16 : 0));
+        dot.style.setProperty("--lopacity", String(0.55 - k * 0.16));
     }
     if (shown && !introDone) {
         if (window.scrollY > 0) {
@@ -243,13 +254,24 @@ function render(moving = false) {
 
 function rebuild() {
     if (blob.classList.contains("is-stomping")) return;
-    buildRoute();
-    distance = target = targetDistance();
-    render();
+    const follows = shown && !reduced && blob.parentElement !== footerCopy;
+    const previousY = follows ? pointAt(distance).y : 0;
+    const changed = buildRoute();
+    target = targetDistance();
+    if (!follows) {
+        distance = target;
+        render();
+        return;
+    }
+    if (changed) {
+        distance = distanceAtY(previousY);
+        render(!hovering && distance !== target && landingProgress === 0);
+    }
+    if (!hovering && distance !== target) wake();
 }
 
 function wake() {
-    if (queued || !shown) return;
+    if (queued || !shown || blob.parentElement === footerCopy) return;
     queued = true;
     lastTime = performance.now();
     requestAnimationFrame(frame);
@@ -257,6 +279,7 @@ function wake() {
 
 function frame(now) {
     queued = false;
+    if (blob.parentElement === footerCopy) return;
     const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
     if (scrolled) {
@@ -272,11 +295,15 @@ function frame(now) {
         target = targetDistance();
     }
     const previous = distance;
-    if (!hovering) {
+    if (!hovering && distance !== target) {
         const delta = target - distance;
-        if (delta !== 0) dir = delta > 0 ? 1 : -1;
-        // Keep up with big navigation jumps, easing back to the original hop speed.
-        const step = Math.max(SPEED, Math.abs(delta) * 3) * dt;
+        dir = delta > 0 ? 1 : -1;
+        const from = pointAt(distance);
+        const ahead = pointAt(distance + dir * 12);
+        const horizontal = Math.abs(ahead.x - from.x);
+        const vertical = Math.abs(ahead.y - from.y);
+        const crossing = Math.max(0, Math.min(1, (2 * horizontal - vertical) / Math.max(.01, vertical)));
+        const step = (SPEED - (SPEED - CROSSING_SPEED) * crossing) * dt;
         distance += Math.max(-step, Math.min(step, delta));
     }
     const moving = distance !== previous;
@@ -373,6 +400,7 @@ if (!footerCopy || sections.some((section, i) => !section || !(i ? section.query
         lights.forEach((light) => { light.style.display = "none"; });
         let settleTimer;
         window.addEventListener("scroll", () => {
+            if (blob.parentElement === footerCopy) return;
             distance = target = targetDistance();
             render(true);
             if (settleTimer) clearTimeout(settleTimer);

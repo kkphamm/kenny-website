@@ -22,14 +22,25 @@
     const root = document.documentElement
     try { if (sessionStorage.getItem('kenny-theme') === 'dark') root.dataset.theme = 'dark' } catch {}
     if ('IntersectionObserver' in window) root.dataset.defer = ''
+    let heroBootTimeout
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      root.dataset.heroPending = ''
+      heroBootTimeout = setTimeout(() => { delete root.dataset.heroPending }, 2200)
+    }
     history.scrollRestoration = 'manual'
   </script>
+  <link rel="preload" as="image" href="courtyard/matcha-loader/whisk.svg" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="berkeley.css">
   <link rel="stylesheet" href="courtyard/theme.css">
   <link rel="stylesheet" href="courtyard/portfolio.css?v=cafe-window">
 </head>
 <body id="top">
+  <div class="matcha-loader">
+    <div class="matcha-loader-art" aria-hidden="true"></div>
+    <progress value="0" aria-labelledby="matcha-loader-label"></progress>
+    <p id="matcha-loader-label" role="status">Booting up the site…</p>
+  </div>
   <a class="skip" href="#projects">Skip to projects</a>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <symbol id="long" viewBox="0 0 32 32"><path d="M16 2v27m-10-10 10 10 10-10" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
@@ -57,6 +68,7 @@
       <div id="hero-section">
         <div class="lobby">
           <div class="room" aria-hidden="true"></div>
+          <canvas class="blob-flight" aria-hidden="true" hidden></canvas>
           <div class="welcome">
             <div class="panes" aria-label="Portrait and café photographs">
               <button class="pane" aria-pressed="true" aria-label="Portrait of Kenny">
@@ -310,7 +322,10 @@
     <footer class="berkeley">
         <div class="composition">
             <div class="invitation">
-                <h2>Have a <em>good day.</em></h2>
+                <div class="footer-heading">
+                    <div class="footer-flight" aria-hidden="true" hidden><canvas width="112" height="112"></canvas></div>
+                    <h2>Have a <em>good day.</em></h2>
+                </div>
                 <a class="email" href="mailto:kennypham@berkeley.edu">kennypham@berkeley.edu <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
             <div class="art cafe-scene" aria-hidden="true"></div>

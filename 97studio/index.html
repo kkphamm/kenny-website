@@ -37,14 +37,14 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
 #theme{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px;border-radius:50%}
 #theme:hover{background:var(--wash)}
 [data-theme=light] .sun,[data-theme=dark] .moon{display:none}
-.blob{width:clamp(50px,4.6vw,68px);min-width:44px;min-height:44px;touch-action:manipulation;line-height:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.blob{position:relative;isolation:isolate;width:clamp(50px,4.6vw,68px);min-width:44px;min-height:44px;touch-action:manipulation;line-height:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.blob::before{content:"";position:absolute;z-index:-1;left:47%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-53%);background:url(../courtyard/blob-flight/idle-light.webp) center/contain no-repeat;pointer-events:none}
+[data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/idle-dark.webp)}
 .blob svg{display:block;width:100%;overflow:visible;transform:rotate(5deg);pointer-events:none}
-.face{transform-origin:51px 57px}
-.shades{transform-origin:49px 44px}
 .bowl{transform-origin:69px 66px}
 .rim{transform-origin:20px 14px}
-.sipping g:is(.face,.shades,.bowl,.rim),.sipping .smile{animation:var(--motion) 1.75s cubic-bezier(.4,0,.22,1) both}
-.face{--motion:nod}.shades{--motion:lift}.bowl{--motion:sip}.rim{--motion:tilt}.smile{--motion:smile}
+.sipping g:is(.bowl,.rim){animation:var(--motion) 1.75s cubic-bezier(.4,0,.22,1) both}
+.bowl{--motion:sip}.rim{--motion:tilt}
 @keyframes sip{
  0%,100%{transform:none}
  10%{transform:translate(1px,1px) rotate(2deg)}
@@ -55,22 +55,9 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
  83%{transform:translate(0,1.2px) rotate(2deg)}
 }
 @keyframes tilt{0%,28%,77%,100%{transform:none}46%,61%{transform:scaleY(.35)}}
-@keyframes nod{
- 0%,100%{transform:none}
- 12%{transform:translateY(1.6px) scale(1.035,.96)}
- 31%{transform:translate(1px,1px) rotate(4deg)}
- 46%,61%{transform:translateY(-3px) rotate(-8deg)}
- 78%{transform:translateY(1px) rotate(2deg) scale(1.035,.96)}
- 90%{transform:translateY(-1px)}
-}
-@keyframes lift{
- 0%,9%,100%{transform:none}
- 27%{transform:translateY(-17px) rotate(-6deg)}
- 38%,77%{transform:translateY(-15px) rotate(-3deg)}
- 93%{transform:translateY(1px)}
-}
-@keyframes smile{0%,63%,99%,100%{opacity:0}73%,89%{opacity:1}}
 @media(prefers-reduced-motion:reduce){
+ .blob::before{background-image:url(../courtyard/blob-flight/rest-light.webp)}
+ [data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/rest-dark.webp)}
  .blob.sipping *{animation:none!important}
  .sipping .bowl{transform:translate(-17px,-10px) rotate(-7deg)}
  .sipping .rim{transform:scaleY(.45)}
@@ -334,7 +321,7 @@ dialog[open]{animation:enter .42s var(--ease)}
 <div id="work">
 <header class="line">
 <div class="brand"><h1>97 <i>Studio</i></h1><button class="blob" id="blob" aria-label="Give Blob a sip of matcha"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="12 10 84 81">
-<title>Blob with shades and matcha</title>
+<title>Matcha bowl</title>
 <!--MIT License
 
 Copyright (c) 2026 Alain
@@ -356,17 +343,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
-<g class="face">
-<g transform="translate(0 -1.1)"><g fill="var(--blob)"><path d="M84.5 49.11C84.79 58.05 73.13 73.34 64.91 77.49C56.69 81.63 43.05 78.71 35.2 73.98C27.36 69.25 18.33 58.28 17.83 49.11C17.34 39.93 24.68 23.13 32.23 18.92C39.79 14.71 54.45 18.84 63.16 23.87C71.87 28.9 84.21 40.17 84.5 49.11Z"/></g><g fill="#150e06"><path d="M41.09 45.67C41.59 51.46 41.28 52.04 37.51 52.37C33.73 52.7 33.32 52.18 32.82 46.39C32.31 40.6 32.62 40.02 36.4 39.69C40.17 39.36 40.58 39.87 41.09 45.67Z"/><path d="M65.35 44.8C65.49 46.1 65.17 46.26 61.64 46.63C58.11 47 57.76 46.92 57.63 45.61C57.49 44.3 57.81 44.14 61.34 43.77C64.87 43.4 65.22 43.49 65.35 44.8Z"/></g></g>
-<path class="smile" d="M45 56q5 6 10 0" stroke="#233634" fill="none" stroke-linecap="round" stroke-width="2.3" opacity="0"/>
-<g class="shades">
-  <g transform="rotate(-4 49 44)" stroke="#141929" stroke-linecap="round">
-    <path d="M20 40H78M44 44Q49 40 54 44" fill="none" stroke-width="4"/>
-    <path d="M25 39H46Q46 54 36 54T25 39M52 39H73Q73 54 62 54T52 39" fill="#202639" stroke-width="3"/>
-    <path d="M31 47 35 43M58 47 62 43" stroke="#a6d9ff" stroke-width="2.5"/>
-  </g>
-</g>
-</g>
 <g class="bowl">
 <g transform="translate(46 50) scale(1.14)">
   <path d="M12 30v5q8 3 16 0v-5" fill="#668169" stroke="#233634" stroke-width="2"/>
@@ -374,10 +350,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
   <g class="rim"><ellipse cx="20" cy="14" rx="17" ry="5" fill="#98bd52" stroke="#233634" stroke-width="2.5"/>
   <path d="M11 14q4-2 9-1" fill="none" stroke="#efffce" stroke-width="2" stroke-linecap="round"/>
 </g></g>
-<g fill="var(--blob)" stroke="#233634" stroke-width="2.05" stroke-linecap="round">
-<path d="M45 66c4-2 9 0 11 4s0 8-5 8c-4 0-7-2-8-5"/>
-<path d="M84 66c5-3 10 2 7 7-1 3-5 5-8 5-5 0-6-7 1-12Z"/>
-</g></g></svg></button></div>
+</g></svg></button></div>
 <div id="devices" class="device-switch" role="group" aria-label="Preview size">
  <button id="mobileView" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.7" y="2" width="12.6" height="20" rx="2.8"/><path d="M10.5 18.6h3"/></svg>Mobile</button>
  <button id="desktopView" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.75" width="20" height="13.5" rx="2"/><path d="M12 17.3v3.5m-4.5 0h9"/></svg>Desktop</button>

@@ -6,7 +6,7 @@ const source = fs.readFileSync(`${__dirname}/blob-companion.js`, "utf8");
 const sectionTops = [0, 950, 2500, 3900, 5500];
 const contentHeights = [500, 1050, 900, 1150, 800];
 
-function run(reduced = false) {
+function run(reduced = false, pointAtLength = distance => ({ x: 610 + distance * 240 / 9000, y: 654 + distance * 6411 / 9000 })) {
     const nodes = [];
     const frames = [];
     const windowEvents = new Map();
@@ -39,7 +39,7 @@ function run(reduced = false) {
             append(...children) { this.children = children; },
             appendChild(child) { (this.children ||= []).push(child); },
             getTotalLength: () => 9000,
-            getPointAtLength: (distance) => ({ x: 610 + distance * 240 / 9000, y: 654 + distance * 6411 / 9000 }),
+            getPointAtLength: pointAtLength,
         };
     }
     const sections = new Map(sectionTops.map((top, i) => {
@@ -72,7 +72,7 @@ function run(reduced = false) {
     });
     const card = document.getElementById("hero-card");
     return {
-        window, nodes, frames, windowEvents, timeouts, intervals, resizeBody, card,
+        window, nodes, frames, windowEvents, timeouts, intervals, resizeBody, card, footerCopy,
         setFooterExtra(value) { footerExtra = value; resizeBody(); },
         stomp() { card.events.get("hero-card-stomp")(); },
         reveal() { card.events.get("hero-card-reveal")(); },
@@ -141,7 +141,12 @@ assert.equal(typed.textContent, "H");
 assert.equal(page.intervals[0].active, false);
 for (let i = 0; i < 20; i++) page.intervals[0].fn();
 assert.equal(typed.textContent, "H"); // a queued tick cannot restart the greeting
-assert.ok(parseFloat(blob.styles.get("--by")) > 1000); // accelerates on large navigation jumps
+const nearby = run();
+nearby.reveal();
+nearby.window.scrollY = 100;
+nearby.step();
+assert.equal(shadow.styles.get("--sy"), nearby.nodes[4].styles.get("--sy")); // both jumps move one step at the same speed
+assert.ok(Math.abs(parseFloat(shadow.styles.get("--sy")) - beforeMove - 225 * .05 * 6411 / 9000) < 1e-9);
 blob.events.get("pointerenter")({ pointerType: "touch" });
 assert.equal(shadow.classes.has("is-hovered"), false);
 blob.events.get("pointerenter")({ pointerType: "mouse" });
@@ -156,7 +161,7 @@ blob.events.get("pointerleave")();
 assert.equal(shadow.classes.has("is-hovered"), false);
 page.step();
 assert.equal(first.styles.get("--lopacity"), "0.55");
-for (let i = 0; i < 360; i++) page.step();
+for (let i = 0; i < 900; i++) page.step();
 assert.equal(bubble.hidden, true);
 assert.equal(typed.textContent, "H");
 assert.equal(shadow.styles.get("--sscale"), "1");
@@ -224,7 +229,7 @@ assert.notEqual(returnPath, path); // new route when leaving the footer
 assert.equal(endBubble.hidden, true);
 assert.ok(parseFloat(first.styles.get("--ly")) < parseFloat(blob.styles.get("--by")));
 assert.equal(first.styles.get("--lopacity"), "0.55");
-for (let i = 0; i < 360; i++) page.step();
+for (let i = 0; i < 900; i++) page.step();
 page.window.scrollY = 6300;
 page.step();
 assert.notEqual(track.children[0].d, returnPath); // new route when leaving the top
@@ -232,6 +237,44 @@ page.window.innerWidth = 1600;
 page.windowEvents.get("resize")();
 assert.match(track.children[0].d, /^M690 654 /);
 page.resizeBody();
+
+const crossing = run(false, distance => ({ x: 610 + distance, y: 654 }));
+const crossingBlob = crossing.nodes[5];
+crossing.reveal();
+crossing.window.scrollY = 6300;
+crossing.step();
+assert.equal(parseFloat(crossingBlob.styles.get("--bx")) - 610, 150 * .05);
+
+const reflow = run();
+const reflowBlob = reflow.nodes[5];
+const reflowShadow = reflow.nodes[4];
+reflow.reveal();
+reflow.window.scrollY = 6300;
+reflow.step();
+const beforeReflow = reflowBlob.styles.get("--by");
+reflow.resizeBody();
+assert.equal(reflowBlob.styles.get("--by"), beforeReflow);
+const beforePathChange = parseFloat(reflowShadow.styles.get("--sy"));
+reflow.setFooterExtra(60);
+assert.ok(Math.abs(parseFloat(reflowShadow.styles.get("--sy")) - beforePathChange) < .5);
+reflow.step();
+assert.ok(parseFloat(reflowShadow.styles.get("--sy")) > beforePathChange);
+
+const docking = run();
+const dockedBlob = docking.nodes[5];
+docking.reveal();
+docking.window.scrollY = 500;
+assert.equal(docking.frames.length, 1);
+dockedBlob.parentElement = docking.footerCopy;
+const beforeDocking = dockedBlob.styles.get("--by");
+docking.step();
+docking.window.scrollY = 1000;
+assert.equal(docking.frames.length, 0);
+assert.equal(dockedBlob.styles.get("--by"), beforeDocking);
+dockedBlob.parentElement = null;
+docking.window.scrollY = 1100;
+docking.step();
+assert.notEqual(dockedBlob.styles.get("--by"), beforeDocking);
 
 const still = run(true);
 assert.equal(still.frames.length, 0);
@@ -274,7 +317,7 @@ assert.equal(interrupted.timeouts.some((timer) => timer.delay === 2500 && timer.
 assert.ok(parseFloat(interruptedShadow.styles.get("--sscale")) < 1); // still hops while travelling
 for (const scrollY of [1400, 1600, 1100, 2500]) {
     interrupted.window.scrollY = scrollY;
-    for (let i = 0; i < 150; i++) interrupted.step();
+    for (let i = 0; i < 220; i++) interrupted.step();
     assert.equal(interruptedBubble.hidden, true);
     assert.equal(interruptedShadow.styles.get("--sscale"), "1");
     assert.equal(interruptedShadow.styles.get("--sopacity"), "0.8");
@@ -340,7 +383,7 @@ for (const scrollY of [1400, 700, 6300, 0]) {
     approach.window.scrollY = scrollY;
     const counts = [];
     let finalDots;
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 900; i++) {
         approach.step();
         const visible = approachLights.filter((dot) => parseFloat(dot.styles.get("--lopacity")) > 0);
         if (counts.at(-1) !== visible.length) counts.push(visible.length);
@@ -379,7 +422,7 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
     landing.reveal();
     landing.window.scrollY = 1400;
     let arrived = false;
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < Math.ceil(10000 / frameMs); i++) {
         const previousY = landingShadow.styles.get("--sy");
         landing.step(frameMs);
         if (previousY === landingShadow.styles.get("--sy") && landingLight.styles.get("--lopacity") === "0") {
@@ -411,7 +454,7 @@ for (const frameMs of [1000 / 60, 1000 / 120]) {
     landing.step(frameMs);
     assert.equal(landingBubble.hidden, true);
     assert.equal(landingLight.styles.get("--lopacity"), "0.55"); // movement interrupts the final bounce
-    for (let i = 0; i < 150; i++) landing.step(frameMs);
+    for (let i = 0; i < Math.ceil(1800 / frameMs); i++) landing.step(frameMs);
     assert.equal(landingShadow.styles.get("--sscale"), "1");
     assert.equal(landingBubble.hidden, true);
     assert.equal(landing.intervals.length, 1);

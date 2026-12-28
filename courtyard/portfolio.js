@@ -24,6 +24,8 @@
       const dark = root.dataset.theme !== 'dark'
       root.dataset.theme = dark ? 'dark' : 'light'
       syncTheme()
+      loadBlobIdle()
+      syncFooterFlight()
       try { sessionStorage.setItem('kenny-theme', root.dataset.theme) } catch {}
     }
     if (motion.matches && document.startViewTransition) document.startViewTransition(change)
@@ -144,12 +146,17 @@
 
   // Match Blob’s existing route to the order in the café.
   sections.sort((a,b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-  one('#hero-card').dispatchEvent(new Event('hero-card-reveal'))
+  const heroCard = one('#hero-card')
   const mascot = one('#blob-companion')
-  // In reduced motion Blob waits beside the copyright instead of crossing the page.
-  const placeBlob = () => (motion.matches ? document.body : footerCopy).append(mascot)
-  if (!motion.matches) placeBlob()
+  const mobile = matchMedia('(max-width:800px)')
+  // On mobile and in reduced motion Blob waits beside the copyright.
+  const placeBlob = () => {
+    const parent = mobile.matches || !motion.matches ? footerCopy : document.body
+    if (mascot.parentElement !== parent) parent.append(mascot)
+  }
+  placeBlob()
   motion.addEventListener('change', placeBlob)
+  mobile.addEventListener('change', placeBlob)
   mascot.setAttribute('role','button')
   mascot.setAttribute('aria-label','Give Blob a matcha')
   mascot.setAttribute('aria-pressed','false')
@@ -169,6 +176,230 @@
   }
 
   const lobby = one('.lobby')
+  const blobAssets = new URL('blob-flight/', document.currentScript.src)
+  function loadBlobImage(file, priority = 'auto') {
+    const image = new Image()
+    image.alt = ''
+    image.fetchPriority = priority
+    image.src = new URL(file, blobAssets)
+    return image.decode().then(() => image)
+  }
+  const posters = Object.fromEntries(['light', 'dark'].map(theme => [theme, loadBlobImage(`rest-${theme}.webp`).then(image => {
+    image.className = 'blob-rest'
+    image.dataset.theme = theme
+    one('.blob-visual').append(image)
+    return image
+  }).catch(() => null)]))
+  const idleLoads = new Set()
+  function loadBlobIdle() {
+    const theme = root.dataset.theme
+    if (mascot.hidden || mobile.matches || !motion.matches || idleLoads.has(theme)) return
+    idleLoads.add(theme)
+    posters[theme].then(async poster => {
+      if (!poster) return
+      const idle = await loadBlobImage(`idle-${theme}.webp`, 'low')
+      idle.className = 'blob-idle'
+      idle.dataset.theme = theme
+      poster.after(idle)
+    }).catch(() => idleLoads.delete(theme))
+  }
+  motion.addEventListener('change', loadBlobIdle)
+  mobile.addEventListener('change', loadBlobIdle)
+
+  const footerFlight = one('.footer-flight')
+  const footerCanvas = footerFlight.querySelector('canvas')
+  let footerContext
+  let footerPath
+  let footerSheet
+  let footerTheme
+  let footerInView = false
+  let footerRequest = 0
+  let footerRun = 0
+  function syncFooterFlight() {
+    const run = ++footerRun
+    cancelAnimationFrame(footerRequest)
+    footerFlight.hidden = true
+    if (!footerInView || !motion.matches || document.hidden || 'heroPending' in root.dataset) return
+    footerContext ??= footerCanvas.getContext('2d')
+    if (!footerContext) return
+    const theme = root.dataset.theme
+    footerPath ??= fetch(new URL('footer-path.json', blobAssets)).then(response => {
+      if (!response.ok) throw new Error('Footer flight path unavailable')
+      return response.json()
+    })
+    if (footerTheme !== theme) {
+      footerTheme = theme
+      footerSheet = loadBlobImage(`footer-${theme}.webp`, 'low')
+    }
+    Promise.all([footerPath, footerSheet]).then(([paths, sheet]) => {
+      if (run !== footerRun) return
+      const frames = paths[theme]
+      const tile = footerCanvas.width, columns = 8
+      if (!Array.isArray(frames) || frames.length !== 112 || sheet.naturalWidth !== columns * tile ||
+          sheet.naturalHeight !== Math.ceil(frames.length / columns) * tile) return
+      footerContext.globalCompositeOperation = 'copy'
+      let start, shown = -1
+      const paint = now => {
+        start ??= now
+        const frame = Math.floor((now - start + 1) / 50) % frames.length
+        if (frame !== shown) {
+          const [x, y, width, height, front] = frames[frame]
+          footerContext.drawImage(sheet, frame % columns * tile, Math.floor(frame / columns) * tile,
+            width, height, 0, 0, width, height)
+          footerCanvas.style.transform = `translate3d(${100 * x / tile}%, ${100 * y / tile}%, 0)`
+          footerFlight.classList.toggle('in-front', Boolean(front))
+          footerFlight.hidden = false
+          shown = frame
+        }
+        footerRequest = requestAnimationFrame(paint)
+      }
+      footerRequest = requestAnimationFrame(paint)
+    }).catch(() => { /* The original footer companion stays visible if the loop fails to load. */ })
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      footerInView = entry.isIntersecting
+      syncFooterFlight()
+    }, {threshold:.15}).observe(footerFlight.parentElement)
+  }
+  motion.addEventListener('change', syncFooterFlight)
+  document.addEventListener('visibilitychange', syncFooterFlight)
+
+  function flyBlob() {
+    const canvas = one('.blob-flight')
+    const context = canvas?.getContext('2d')
+    const loader = one('.matcha-loader')
+    const progress = loader.querySelector('progress')
+    const heading = one('.greeting h1')
+    const welcome = one('.welcome')
+    const theme = root.dataset.theme
+    const reveal = () => {
+      delete root.dataset.heroPending
+      heroCard.dispatchEvent(new Event('hero-card-reveal'))
+      loadBlobIdle()
+      syncFooterFlight()
+    }
+    clearTimeout(heroBootTimeout)
+    if (!('heroPending' in root.dataset) || !context || !motion.matches || scrollY || document.hidden) {
+      reveal()
+      return
+    }
+
+    const authoredTile = 192
+    const phone = innerWidth <= 540
+    const tile = phone ? 160 : authoredTile
+    const columns = 8
+    const signal = new AbortController()
+    let request = 0
+    let loadLimit
+    let exit
+    const finish = () => {
+      signal.abort()
+      clearTimeout(loadLimit)
+      cancelAnimationFrame(request)
+      exit?.cancel()
+      canvas.hidden = true
+      lobby.classList.remove('blob-flying')
+      reveal()
+    }
+    for (const event of ['scroll', 'pointerdown', 'keydown']) addEventListener(event, finish, {once:true, passive:true, signal:signal.signal})
+    motion.addEventListener('change', finish, {once:true, signal:signal.signal})
+    document.addEventListener('visibilitychange', finish, {once:true, signal:signal.signal})
+    lobby.classList.add('blob-flying')
+    const prelude = new Promise(resolve => {
+      const started = performance.now()
+      const tick = now => {
+        const played = Math.min(1, (now - started) / 1200)
+        progress.value = played * .96
+        if (played < 1) request = requestAnimationFrame(tick)
+        else resolve()
+      }
+      request = requestAnimationFrame(tick)
+    })
+
+    const path = fetch(new URL('path.json', blobAssets), {signal:signal.signal}).then(response => {
+      if (!response.ok) throw new Error('Blob path unavailable')
+      return response.json()
+    })
+    const assets = Promise.all([path, loadBlobImage(`${theme}${phone ? '-mobile' : ''}.webp`), posters[theme], document.fonts.ready]).catch(() => null)
+    const deadline = new Promise(resolve => { loadLimit = setTimeout(() => resolve(null), 2000) })
+    Promise.all([Promise.race([assets, deadline]), prelude]).then(async ([ready]) => {
+      if (signal.signal.aborted) return
+      clearTimeout(loadLimit)
+      progress.value = 1
+      exit = loader.animate?.([
+        {opacity:1, offset:0},
+        {opacity:1, offset:.25, easing:'cubic-bezier(.4,0,.6,1)'},
+        {opacity:0, offset:1},
+      ], {duration:360, fill:'forwards'})
+      await exit?.finished
+      if (signal.signal.aborted) return
+      if (!ready) {
+        finish()
+        return
+      }
+      const [{frames}, sheet, poster] = ready
+      if (poster?.naturalWidth !== 80 || poster.naturalHeight !== 80 ||
+          !Array.isArray(frames) || frames.length < 2 || frames.at(-1)?.[2] !== 1 ||
+          !frames.every(frame => Array.isArray(frame) && frame.length === 3 && frame.every(Number.isFinite) && frame[2] >= 0 && frame[2] <= 1) ||
+          sheet.naturalWidth !== tile * columns || sheet.naturalHeight !== tile * Math.ceil(frames.length / columns)) {
+        finish()
+        return
+      }
+      canvas.width = canvas.height = tile
+      context.globalCompositeOperation = 'copy'
+      const measure = () => {
+        const stage = lobby.getBoundingClientRect()
+        const title = heading.getBoundingClientRect()
+        return {
+          titleX: title.left - stage.left,
+          // Use the settled headline position while the welcome finishes its own entrance.
+          titleY: title.top - welcome.getBoundingClientRect().top + welcome.offsetTop,
+          width: title.width, height: title.height,
+          startSize: Math.max(120, Math.min(210, title.width * .44)),
+          restX: parseFloat(mascot.style.getPropertyValue('--bx')) - stage.left - scrollX,
+          restY: parseFloat(mascot.style.getPropertyValue('--by')) - stage.top - scrollY,
+          restSize: parseFloat(getComputedStyle(mascot).width) * authoredTile / poster.naturalWidth,
+          bottom: innerHeight - stage.top - 16,
+        }
+      }
+      let layout = measure()
+      addEventListener('resize', () => { layout = measure() }, {signal:signal.signal})
+      let start, shown = -1
+      const paint = now => {
+        start ??= now
+        // Tolerate sub-millisecond display-clock drift around 30 fps boundaries.
+        const frame = Math.floor((now - start + 1) * 30 / 1000)
+        if (frame >= frames.length || theme !== root.dataset.theme) {
+          finish()
+          return
+        }
+        if (frame !== shown) {
+          const {titleX, titleY, width, height, startSize, restX, restY, restSize, bottom} = layout
+          const [x, y, land] = frames[frame]
+          if (!Number.isFinite(restX + restY + restSize) || restY > bottom) {
+            finish()
+            return
+          }
+          const blend = (from, to) => from + land * (to - from)
+          const cx = blend(titleX + x * width, restX)
+          const cy = blend(titleY + y * height, restY)
+          const size = blend(startSize, restSize)
+          context.drawImage(sheet, (frame % columns) * tile, Math.floor(frame / columns) * tile, tile, tile, 0, 0, tile, tile)
+          canvas.style.transform = `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0) scale(${size / tile})`
+          if (shown === -1) {
+            delete root.dataset.heroPending
+            canvas.hidden = false
+          }
+          shown = frame
+        }
+        request = requestAnimationFrame(paint)
+      }
+      request = requestAnimationFrame(paint)
+    }).catch(() => { if (!signal.signal.aborted) finish() })
+  }
+
+  flyBlob()
   const intro = one('#about')
   const nav = all('#links a, .actions a')
   const targets = nav.map(a => one(a.hash))

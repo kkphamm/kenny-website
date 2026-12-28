@@ -87,6 +87,23 @@ summary:hover{color:var(--link)}
 @keyframes nudge{50%{transform:translateY(6px)}}
 @keyframes settle{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
 .welcome{animation:settle .85s var(--ease)}
+.blob-flight{position:absolute;top:0;left:0;z-index:2;pointer-events:none;transform-origin:top left}
+.blob-flying .welcome{position:relative;z-index:3}
+.matcha-loader{display:none;--loader-fill:#607c3a}
+[data-hero-pending] .matcha-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:.55rem;background:var(--bg)}
+[data-hero-pending] body>:not(.matcha-loader){visibility:hidden}
+[data-hero-pending] .welcome{animation:none}
+.matcha-loader-art{width:clamp(138px,14vw,180px);aspect-ratio:192/154;background:url(matcha-loader/whisk.svg) center/contain no-repeat}
+[data-theme=dark] .matcha-loader{--loader-fill:#b8d588}
+.matcha-loader progress{appearance:none;width:clamp(156px,22vw,188px);height:.7rem;border:0;border-radius:999px;overflow:hidden;background:var(--border);accent-color:var(--loader-fill)}
+.matcha-loader progress::-webkit-progress-bar{background:var(--border);border-radius:inherit}
+.matcha-loader progress::-webkit-progress-value{background:var(--loader-fill);border-radius:inherit}
+.matcha-loader progress::-moz-progress-bar{background:var(--loader-fill);border-radius:inherit}
+.matcha-loader p{margin:0;font-size:.875rem;color:var(--text-secondary)}
+@media(prefers-reduced-motion:no-preference){
+  .garden .lobby:not(.blob-flying) .panes{transition:opacity .76s var(--ease)}
+  .blob-flying .panes{visibility:hidden;opacity:0}
+}
 
 /* The three views share a frame. Select one to give it more space. */
 .garden .welcome{display:grid;grid-template-columns:42% 58%;width:86vw;max-width:1730px;align-items:center}
@@ -110,6 +127,17 @@ summary:hover{color:var(--link)}
 #blob-companion .blob-message{display:none}
 #blob-companion svg g[fill="#e4d5c4"]{fill:var(--blob);transition:fill .5s}
 #blob-companion .blob-visual svg{filter:drop-shadow(0 4px 4px #1e120943)}
+.blob-visual :is(.blob-rest,.blob-idle){display:none;width:100%;height:100%}
+[data-theme=light] .blob-rest[data-theme=light],
+[data-theme=dark] .blob-rest[data-theme=dark]{display:block}
+[data-theme=light] .blob-visual:has(.blob-rest[data-theme=light]) svg,
+[data-theme=light] .blob-visual:has(.blob-rest[data-theme=light])::before,
+[data-theme=dark] .blob-visual:has(.blob-rest[data-theme=dark]) svg{display:none}
+@media(prefers-reduced-motion:no-preference){
+  [data-theme=light] .blob-idle[data-theme=light],
+  [data-theme=dark] .blob-idle[data-theme=dark]{display:block}
+  .blob-visual .blob-rest:has(+ .blob-idle){display:none}
+}
 #blob-companion:not([hidden]){cursor:pointer}
 #blob-companion.sipping .blob-visual:after{content:"";position:absolute;right:10%;bottom:6%;width:47%;aspect-ratio:1;background:url(../images/blob-matcha.svg) center/contain no-repeat;z-index:2}
 #blob-companion:focus-visible{outline-color:var(--blob)}
@@ -313,10 +341,18 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
   .garden .drink img{transform:scale(calc(1 + .06 * var(--remaining,0)))}
   .garden .contact-container{padding-bottom:1rem}
 }
+.garden .footer-copy:has(#blob-companion){position:relative}
+.garden .footer-copy #blob-companion{top:50%;left:calc(100% + 24px);transform:translate(-50%,-50%)}
+.garden body:has(.footer-copy #blob-companion) :is(#blob-shadow,.blob-light){display:none}
+.footer-heading{position:relative;isolation:isolate;width:fit-content;max-width:100%}
+.footer-heading h2{position:relative;z-index:1}
+.footer-flight{position:absolute;top:50%;left:50%;width:calc(100% + 3.8rem);aspect-ratio:320/192;z-index:0;transform:translate(-50%,-50%);pointer-events:none}
+.footer-flight.in-front{z-index:2}
+.footer-flight canvas{position:absolute;top:0;left:0;width:35%;height:auto}
+.footer-flight[hidden]{display:none}
+.garden:has(.footer-flight:not([hidden])) :is(#blob-companion,#blob-shadow,.blob-light){visibility:hidden}
 @media(prefers-reduced-motion:reduce){
   .garden .shutter,.garden #blob-shadow,.garden .blob-light{display:none}
-  .garden .footer-copy{position:relative}
-  .garden .footer-copy #blob-companion{top:50%;left:calc(100% + 24px);transform:translate(-50%,-50%)}
   .garden #contact:hover .drink img{scale:none}
 }
 
