@@ -50,8 +50,8 @@ summary:hover{color:var(--link)}
 .jobs ul{max-width:72ch;padding:0 0 2rem 1.3em;line-height:1.65;color:var(--text-secondary)}
 .jobs li+li{margin-top:.85rem}
 
-:root[data-theme=light]{--room:url(blinds.webp);--yard:url(garden.webp)}
-:root{--height:max(660px,100svh)}
+:root{--height:max(660px,100svh);--yard:url(cafe-window.webp);--room:url(matcha-counter.webp)}
+:root[data-theme=dark]{--room:url(iced-coffee.webp)}
 .bar .mark{min-width:44px;font-size:2.4rem}
 .bar nav a[aria-current]::after{transform:none}
 .bar.solid{background:var(--bg);color:var(--text-primary)}
@@ -176,8 +176,7 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
 }
 @media(max-width:800px){
   .leaves{background-image:url(lotus-sm.webp)}
-  :root[data-theme=light]{--room:url(blinds-sm.webp);--yard:url(garden-sm.webp)}
-  :root{--height:max(740px,100svh);--bar:70px;--edge:6vw}
+  :root{--yard:url(cafe-window-sm.webp);--height:max(740px,100svh);--bar:70px;--edge:6vw}
   .bar #menu{display:flex;flex-direction:column;gap:6px;margin-right:-9px}
   #menu i{height:1.5px;width:22px;background:currentColor;transition:transform .3s}
   .open #menu i:first-child{transform:translateY(3.75px) rotate(45deg)}
@@ -235,7 +234,6 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
 @media(prefers-reduced-motion:reduce){
   #hero-section{position:relative;top:0}
   #about{margin-top:0;background:var(--yard) center/cover}
-  .garden #about{background:var(--room) center/cover}
   .garden .pane,.tea img{transition:none}
   .chap-photo:before{transform:none}
 }
@@ -272,29 +270,22 @@ details[open] :is(.project-body,ul){animation:settle .38s var(--ease)}
 [data-defer] :is(.berkeley .art,.drink):not(.near),
 [data-defer] .chap-photo:not(.near):before{background-image:none!important}
 
-.garden[data-theme=dark]{
-  --yard:url(cafe-window.webp);
-  --room:url(iced-coffee.webp);
-}
 .garden[data-theme=dark] .matcha,.garden[data-theme=light] .citrus{display:none}
 .garden[data-theme=light] #projects .chap-photo:before,
 .garden[data-theme=light] #experience .shutter{
-  background-image:url(matcha-counter.webp);background-position:76% 90%
+  background-position:76% 90%
 }
 .garden[data-theme=dark] #projects .chap-photo:before,
 .garden[data-theme=dark] #experience .shutter{background-position:center 40%}
 @media(max-width:800px){
   .garden #projects .chap-photo{aspect-ratio:1.78}
 }
-@media(prefers-reduced-motion:reduce){
-  .garden[data-theme=dark] #about{background-image:var(--yard)}
-}
 
 @media(max-width:800px) and (prefers-reduced-motion:no-preference){
-  .garden[data-theme=dark] .room{transform:translateY(min(0px,calc((.62 - var(--roll,0)) * var(--height))))}
+  .garden .room{transform:translateY(min(0px,calc((.62 - var(--roll,0)) * var(--height))))}
 }
 @media(max-width:800px) and (prefers-reduced-motion:reduce){
-  .garden[data-theme=dark] #about{background-position:40% -32svh;background-size:auto var(--height);background-repeat:no-repeat}
+  .garden #about{background-position:40% -32svh;background-size:auto var(--height);background-repeat:no-repeat}
 }
 
 /* Two narrow panes from the preceding photograph slide off the next frame. */
