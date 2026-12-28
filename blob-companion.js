@@ -3,8 +3,8 @@ const { wink } = window.BlobatarExpression;
 
 const SECTION_IDS = ["hero-section", "about", "experience", "projects", "contact"];
 const STEP_LENGTH = 180;
-const SPEED = 225; // pixels of path per second
-const CROSSING_SPEED = 150;
+const SPEED = 450; // pixels of path per second
+const CROSSING_SPEED = 300;
 const HOP_HEIGHT = 34;
 const LIGHT_STEPS = 3;
 const LINES = ["Hey, I'm Blob!", "Your journey companion", "Scroll to adventure!"];

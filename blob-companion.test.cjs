@@ -146,7 +146,7 @@ nearby.reveal();
 nearby.window.scrollY = 100;
 nearby.step();
 assert.equal(shadow.styles.get("--sy"), nearby.nodes[4].styles.get("--sy")); // both jumps move one step at the same speed
-assert.ok(Math.abs(parseFloat(shadow.styles.get("--sy")) - beforeMove - 225 * .05 * 6411 / 9000) < 1e-9);
+assert.ok(Math.abs(parseFloat(shadow.styles.get("--sy")) - beforeMove - 450 * .05 * 6411 / 9000) < 1e-9);
 blob.events.get("pointerenter")({ pointerType: "touch" });
 assert.equal(shadow.classes.has("is-hovered"), false);
 blob.events.get("pointerenter")({ pointerType: "mouse" });
@@ -243,7 +243,7 @@ const crossingBlob = crossing.nodes[5];
 crossing.reveal();
 crossing.window.scrollY = 6300;
 crossing.step();
-assert.equal(parseFloat(crossingBlob.styles.get("--bx")) - 610, 150 * .05);
+assert.equal(parseFloat(crossingBlob.styles.get("--bx")) - 610, 300 * .05);
 
 const reflow = run();
 const reflowBlob = reflow.nodes[5];
