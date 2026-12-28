@@ -1,305 +1,117 @@
-<!DOCTYPE html>
-<html lang="en" data-edition="berkeley" data-theme="light">
+<!doctype html>
+<html lang="en" class="garden" data-edition="berkeley" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <meta name="theme-color" content="#fdf5e6">
-    <script>
-        const page = document.documentElement;
-        const themeKey = 'kenny-theme';
-        try {
-            const stored = sessionStorage.getItem(themeKey);
-            if (stored === 'light' || stored === 'dark') page.dataset.theme = stored;
-        } catch { /* Storage is optional. */ }
-    </script>
-    <title>Kenny Pham - Portfolio</title>
-    <meta name="description" content="Kenny Pham is an EECS student at UC Berkeley building agentic AI systems. This portfolio covers his work as an AI product development intern in Tokyo (with measured latency, security, and reliability gains), teaching, and projects spanning NeRF-based world generation, real-time AI interview assistants, and native macOS voice assistants.">
-    <link rel="canonical" href="https://kennypham.tech">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ed">
+  <meta name="description" content="Kenny Pham studies EECS at UC Berkeley, builds AI tools, and designs independent café websites through 97 Studio. Explore his projects and experience.">
+  <link rel="canonical" href="https://kennypham.tech">
 
-    <meta property="og:title" content="Kenny Pham - Portfolio">
-    <meta property="og:description" content="EECS student at UC Berkeley building AI tools for the benefit of society. Explore his experience and projects in AI, software, and teaching.">
-    <meta property="og:image" content="https://kennypham.tech/images_webp/pfp.webp">
-    <meta property="og:url" content="https://kennypham.tech">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Kenny Pham - Portfolio">
-    <meta name="twitter:description" content="EECS student at UC Berkeley building AI tools for the benefit of society. Explore his experience and projects in AI, software, and teaching.">
-    <meta name="twitter:image" content="https://kennypham.tech/images_webp/pfp.webp">
-
-    <link rel="icon" type="image/png" href="images/bonsai.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Fraunces:opsz,wght@9..144,300..700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"></noscript>
-
-    <link rel="stylesheet" href="styles.css?v=project-demos">
-    <link rel="stylesheet" href="berkeley.css">
-    <noscript><style>.reveal, #site-logo, .side-nav-links, .hero-card { opacity: 1 !important; transform: none !important; }</style></noscript>
+  <meta property="og:title" content="Kenny Pham — Software &amp; Design">
+  <meta property="og:description" content="Kenny Pham studies EECS at UC Berkeley, builds AI tools, and designs independent café websites through 97 Studio. Explore his projects and experience.">
+  <meta property="og:image" content="https://kennypham.tech/images_webp/pfp.webp">
+  <meta property="og:url" content="https://kennypham.tech">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kenny Pham — Software &amp; Design">
+  <meta name="twitter:description" content="Kenny Pham studies EECS at UC Berkeley, builds AI tools, and designs independent café websites through 97 Studio. Explore his projects and experience.">
+  <meta name="twitter:image" content="https://kennypham.tech/images_webp/pfp.webp">
+  <title>Kenny Pham — Software &amp; Design</title>
+  <link rel="icon" href="images_webp/bonsai.webp">
+  <script>
+    const root = document.documentElement
+    try { if (sessionStorage.getItem('kenny-theme') === 'dark') root.dataset.theme = 'dark' } catch {}
+    if ('IntersectionObserver' in window) root.dataset.defer = ''
+    history.scrollRestoration = 'manual'
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="berkeley.css">
+  <link rel="stylesheet" href="courtyard/theme.css">
+  <link rel="stylesheet" href="courtyard/portfolio.css">
 </head>
-<body>
-    <a class="skip" href="#main-content">Skip to main content</a>
-    <a href="#hero-section" id="site-logo" aria-label="Kenny Pham — back to top">
-        <span class="logo-letter">K</span><span class="logo-fill"><span class="logo-fill-inner">enny&nbsp;</span></span><span class="logo-letter">P</span><span class="logo-fill"><span class="logo-fill-inner">ham</span></span>
-    </a>
-    <nav id="side-nav" aria-label="Primary">
-        <button id="mobile-menu-toggle" class="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
-        <div class="side-nav-links" id="primary-navigation">
-            <span class="side-nav-rail" aria-hidden="true"><span class="side-nav-thumb"></span></span>
-            <a href="#about">About</a>
-            <a href="#experience">Experience</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact</a>
-        </div>
-        <button type="button" id="theme-toggle" aria-label="Light mode" aria-pressed="false" hidden>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
-                <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
-            </svg>
-        </button>
+<body id="top">
+  <a class="skip" href="#projects">Skip to projects</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="long" viewBox="0 0 32 32"><path d="M16 2v27m-10-10 10 10 10-10" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+  <header class="bar">
+    <a class="mark" href="#top" aria-label="Kenny Pham, home">KP</a>
+    <nav id="links" aria-label="Primary">
+      <a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a>
     </nav>
-
-    <header id="hero-section">
-        <div id="hero-center">
-            <h1 id="name-display" aria-label="Kenny Pham"></h1>
-
-            <div class="hero-card" id="hero-card">
-                <div class="hero-card-inner">
-                    <div class="hero-card-edge hero-card-edge-front" aria-hidden="true"></div>
-                    <div class="hero-card-edge hero-card-edge-back" aria-hidden="true"></div>
-                    <div class="hero-card-face hero-card-front">
-                        <div class="hero-card-portrait-panel">
-                            <div class="hero-card-photo">
-                                <img src="images/business_pfp.JPG" srcset="images_webp/portrait.webp 1x" alt="Portrait of Kenny Pham" width="220" height="220" loading="eager">
-                                <img class="daylight" src="images_webp/portrait-light.webp" alt="Kenny Pham at sunset" width="840" height="1182">
-                            </div>
-                        </div>
-                        <div class="hero-card-body">
-                            <svg class="postmark" aria-hidden="true" viewBox="0 0 142 74" fill="none" stroke="currentColor" stroke-width="1.4">
-                                    <circle cx="103" cy="37" r="34"/><circle cx="103" cy="37" r="29"/>
-                                    <path d="M2 26q15-8 32 0t32 0l13-5M2 35q15-8 32 0t32 0l13-5M2 44q15-8 32 0t32 0l13-5"/>
-                                    <text x="103" y="46" stroke="none" fill="currentColor" text-anchor="middle" font-family="Hooey DEMO" font-size="32">KP</text>
-                                </svg>
-                                <div class="hero-card-info">
-                                <span class="hero-card-name">Hi, I'm Kenny.</span>
-                                <span class="hero-card-role">EECS &middot; UC BERKELEY</span>
-                            </div>
-                            <p class="hero-card-line">AI, Matcha, and Being Myself.</p>
-                            <p class="hero-card-chat">Let's Chat.</p>
-                            <div class="hero-card-foot">
-                                <div class="hero-card-connect">
-                                    <div class="hero-card-links">
-                                    <a aria-label="Email kennypham@berkeley.edu" href="mailto:kennypham@berkeley.edu">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg><span class="handle">kennypham@berkeley.edu</span>
+    <div class="actions">
+      <a class="talk" href="#contact">Get in touch <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button id="theme" aria-label="Dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+        </svg>
+      </button>
+      <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><i></i><i></i></button>
+    </div>
+  </header>
+  <main id="main-content">
+    <div class="visit">
+      <div id="hero-card" aria-hidden="true"></div>
+      <div id="hero-section">
+        <div class="lobby">
+          <div class="room" aria-hidden="true"></div>
+          <div class="welcome">
+            <div class="panes" aria-label="Portrait and café photographs">
+              <button class="pane" aria-pressed="true" aria-label="Portrait of Kenny">
+                <img class="seated" loading="lazy" src="images_webp/portrait.webp" alt="Kenny at a café table" width="840" height="1121" fetchpriority="high">
+                <img class="outside" loading="lazy" fetchpriority="high" src="images_webp/portrait-light.webp" alt="Kenny holding his camera at sunset" width="840" height="1182">
+              </button>
+              <button class="pane leaves" aria-pressed="false" aria-label="Lotus pond"></button>
+              <button class="pane tea" aria-pressed="false">
+                <picture>
+                  <source media="(max-width:800px)" srcset="courtyard/sunlit-matcha-sm.webp">
+                  <img src="courtyard/sunlit-matcha.webp" alt="Matcha with a glass straw on a sunlit table" width="1920" height="1440">
+                </picture>
+              </button>
+            </div>
+            <div class="greeting">
+              <h1><span>Hi, I’m </span>Kenny<span class="family"> Pham</span><span class="dot">.</span></h1>
+              <p class="school">EECS <span>at</span> UC Berkeley</p>
+              <p class="bio">AI tools, cafés, and smiles.</p>
+              <div class="card-links">
+                <a aria-label="Email kennypham@berkeley.edu" href="mailto:kennypham@berkeley.edu">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
                                     </a>
                                     <a aria-label="LinkedIn in/kkphamm" href="https://www.linkedin.com/in/kkphamm" target="_blank" rel="noopener">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg><span class="handle">in/kkphamm</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
                                     </a>
                                     <a aria-label="Instagram @kkphamm" href="https://www.instagram.com/kkphamm" target="_blank" rel="noopener">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg><span class="handle">@kkphamm</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                                     </a>
-                                    </div>
-                                    <button type="button" class="hero-card-flip" aria-controls="hero-card" aria-expanded="false">Details<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="hero-card-face hero-card-back">
-                        <span class="hero-card-eyebrow">Currently</span>
-                        <p class="hero-card-line">Studying EECS at UC Berkeley (B.S. expected December 2027) and interning on applied AI.</p>
-                        <dl class="hero-card-facts">
-                            <div><dt>Focus</dt><dd>AI / ML, systems</dd></div>
-                            <div><dt>Based in</dt><dd>Berkeley, CA</dd></div>
-                            <div><dt>Open to</dt><dd>SWE &amp; AI internships</dd></div>
-                        </dl>
-                        <div class="hero-card-foot">
-                            <button type="button" class="hero-card-flip" aria-controls="hero-card" aria-expanded="true">Back</button>
-                        </div>
-                    </div>
-
-                    <div class="hero-card-border-trail" aria-hidden="true"></div>
-                </div>
+                <a class="to-work" href="#projects">Projects <svg aria-hidden="true"><use href="#long"/></svg></a>
+              </div>
             </div>
+          </div>
+          <div class="floor">
+            <div class="place"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Berkeley, CA</div>
+            <a href="#about" aria-label="Scroll to about"><svg aria-hidden="true"><use href="#long"/></svg></a>
+            <time id="clock"></time>
+          </div>
         </div>
-        <a class="down" href="#about" aria-label="Scroll to About">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
-        </a>
-    </header>
-
-    <main id="main-content" tabindex="-1">
-        <section id="about">
+      </div>
+      <section id="about">
+        <div class="section-inner">
+          <div class="story">
+            <h2>About me</h2>
+            <p>I’m Kenny Pham. I study electrical engineering and computer science at UC Berkeley. In my internship, I help a team in Tokyo produce reports in Japanese and English. I also design for independent cafés in California and Japan through <a href="97studio/">97 Studio</a>.</p>
+            <p>When I’m away from my laptop, I’m usually lifting, watching anime, or looking for a new matcha spot. I’m always up for a K-pop recommendation.</p>
+            <a class="next" href="#projects">See my projects <svg aria-hidden="true"><use href="#long"/></svg></a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section id="projects">
             <div class="section-inner">
-                <h2 class="section-heading reveal">About Me</h2>
-
-                <div class="about-intro content-card reveal">
-                    <p class="bio">Welcome! I am a motivated student looking to have a career building AI for the benefit of society. I love exploring new cafes and talking about anime, kpop, and lifting! Feel free to reach out, I would love to chat! Hope you like my website.</p>
-                </div>
-
-                <div class="about-grid">
-                    <div class="about-education content-card reveal">
-                        <h3>Education</h3>
-                        <ol class="timeline about-timeline">
-                            <li class="timeline-item reveal">
-                                <span class="timeline-node" aria-hidden="true"></span>
-                                <div class="timeline-content">
-                                    <strong>Irvine Valley College</strong>
-                                    <span class="timeline-date">Aug 2023 – May 2025</span>
-                                    <p>A.S. in Physics &amp; Computer Science – 4.0 GPA</p>
-                                </div>
-                            </li>
-                            <li class="timeline-item reveal">
-                                <span class="timeline-node is-current" aria-hidden="true"></span>
-                                <div class="timeline-content">
-                                    <strong>UC Berkeley</strong>
-                                    <span class="timeline-date">Aug 2025 – expected Dec 2027</span>
-                                    <p>B.S. in Electrical Engineering and Computer Science</p>
-                                </div>
-                            </li>
-                        </ol>
-                    </div>
-
-                    <div class="about-skills content-card reveal">
-                        <h3>Technical Skills</h3>
-                        <div class="skills-filter" id="skills-filter">
-                            <span class="skills-filter-rail" aria-hidden="true"><span class="skills-filter-thumb"></span></span>
-                            <button type="button" class="is-active" data-filter="all">All</button>
-                            <button type="button" data-filter="agents">Workflows</button>
-                            <button type="button" data-filter="models">Models</button>
-                            <button type="button" data-filter="tooling">Tooling</button>
-                            <button type="button" data-filter="stack">Stack</button>
-                        </div>
-                        <div class="skills-grid">
-                            <div class="skill-chip reveal" data-category="agents"><span>Multi-agent orchestration</span></div>
-                            <div class="skill-chip reveal" data-category="agents"><span>Tool / function calling</span></div>
-                            <div class="skill-chip reveal" data-category="agents"><span>RAG with deterministic retrieval</span></div>
-                            <div class="skill-chip reveal" data-category="agents"><span>Human-in-the-loop review</span></div>
-                            <div class="skill-chip reveal" data-category="models"><span>GPT-5 &amp; GPT-4o</span></div>
-                            <div class="skill-chip reveal" data-category="models"><span>Claude Sonnet &amp; Opus</span></div>
-                            <div class="skill-chip reveal" data-category="models"><span>Gemini 2.5 / 3 Pro</span></div>
-                            <div class="skill-chip reveal" data-category="tooling"><span>Claude Code (skills, hooks, subagents)</span></div>
-                            <div class="skill-chip reveal" data-category="tooling"><span>Codex CLI</span></div>
-                            <div class="skill-chip reveal" data-category="tooling"><span>Model Context Protocol (MCP)</span></div>
-                            <div class="skill-chip reveal" data-category="stack"><i class="devicon-python-plain colored"></i><span>Python</span></div>
-                            <div class="skill-chip reveal" data-category="stack"><i class="devicon-typescript-plain colored"></i><span>TypeScript</span></div>
-                            <div class="skill-chip reveal" data-category="stack"><i class="devicon-react-original colored"></i><span>React</span></div>
-                            <div class="skill-chip reveal" data-category="stack"><i class="devicon-fastapi-plain colored"></i><span>FastAPI</span></div>
-                            <div class="skill-chip reveal" data-category="stack"><i class="devicon-googlecloud-plain colored"></i><span>Google Cloud</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="experience">
-            <div class="section-inner">
-                <h2 class="section-heading reveal">Experience</h2>
-
-                <div class="experience-card reveal">
-                <ol class="timeline experience-timeline">
-                    <li class="timeline-item reveal">
-                        <span class="timeline-node is-current" aria-hidden="true"></span>
-                        <article class="exp-card is-open">
-                            <button type="button" class="exp-card-toggle" aria-expanded="true" aria-controls="exp-detail-ai">
-                                <img src="images/investor_logo.jfif" alt="Investor Impact logo" class="exp-logo">
-                                <span class="exp-card-heading">
-                                    <strong>AI Product Development Intern</strong>
-                                    <span class="exp-company">Investor Impact, Inc. &middot; Tokyo (Hybrid) &middot; June 2026 – Present</span>
-                                </span>
-                                <svg class="exp-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
-                            </button>
-                            <div class="exp-card-disclosure" id="exp-detail-ai">
-                                <div class="exp-card-disclosure-inner">
-                                    <ul>
-                                        <li>Built an <strong>internal tool</strong>, a bilingual (Japanese to English) platform that supports 20+ annual investor reports, with React/TypeScript interfaces and FastAPI endpoints over shared Python services.</li>
-                                        <li>Cut median chapter-rename latency <strong>23.1%</strong> (17.9s to 13.8s) on a 93-page benchmark and reduced full-record cloud reads <strong>78%</strong> (51 to 11) by reusing verified projections.</li>
-                                        <li>Prevented silent overwrites from concurrent edits with <strong>compare-and-swap writes</strong>, and closed <strong>13 authorization bypasses</strong> by re-checking page-level access before every mutation.</li>
-                                        <li>Engineered <strong>Model Context Protocol (MCP)</strong> tools and AI assistance with deterministic framework retrieval and human review; provenance matched recorded retrieval in <strong>26/26</strong> live audit questions.</li>
-                                        <li>Shipped a React/FastAPI migration with isolated release checks and guarded launch/rollback tooling, validated by <strong>713 API tests and 392 frontend tests</strong> plus typechecked API contracts.</li>
-                                        <li>Coordinated parallel AI coding agents (architect, page workspace, QA) using written file-ownership rules, a work queue, and integration contracts to avoid merge collisions.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </article>
-                    </li>
-                    <li class="timeline-item reveal">
-                        <span class="timeline-node" aria-hidden="true"></span>
-                        <article class="exp-card">
-                            <button type="button" class="exp-card-toggle" aria-expanded="false" aria-controls="exp-detail-it">
-                                <img src="images/cravexgum_logo.jfif" alt="CraveX logo" class="exp-logo">
-                                <span class="exp-card-heading">
-                                    <strong>Internal IT Intern</strong>
-                                    <span class="exp-company">CraveX, Berkeley, CA &middot; February 2026 – May 2026</span>
-                                </span>
-                                <svg class="exp-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
-                            </button>
-                            <div class="exp-card-disclosure" id="exp-detail-it">
-                                <div class="exp-card-disclosure-inner">
-                                    <ul>
-                                        <li><strong>Doubled</strong> website conversion rate by rebuilding the frontend and optimizing the Shopify store.</li>
-                                        <li>Built automated email workflows alongside the rebuild.</li>
-                                        <li>Developed and maintained the company website.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </article>
-                    </li>
-                    <li class="timeline-item reveal">
-                        <span class="timeline-node" aria-hidden="true"></span>
-                        <article class="exp-card">
-                            <button type="button" class="exp-card-toggle" aria-expanded="false" aria-controls="exp-detail-ta">
-                                <img src="images/uc_berkeley_eecs_logo.jfif" alt="UC Berkeley EECS logo" class="exp-logo">
-                                <span class="exp-card-heading">
-                                    <strong>Teaching Intern (CS 61A)</strong>
-                                    <span class="exp-company">UC Berkeley EECS &middot; February 2026 – May 2026</span>
-                                </span>
-                                <svg class="exp-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
-                            </button>
-                            <div class="exp-card-disclosure" id="exp-detail-ta">
-                                <div class="exp-card-disclosure-inner">
-                                    <ul>
-                                        <li>Led weekly labs for <strong>20+ students</strong> in CS 61A, UC Berkeley's intro CS course.</li>
-                                        <li>Taught recursion, higher-order functions, SQL, concurrency, and Scheme.</li>
-                                        <li>Helped students debug assignments and understand core CS concepts.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </article>
-                    </li>
-                    <li class="timeline-item reveal">
-                        <span class="timeline-node" aria-hidden="true"></span>
-                        <article class="exp-card">
-                            <button type="button" class="exp-card-toggle" aria-expanded="false" aria-controls="exp-detail-qa">
-                                <img src="images/geotest_logo.jfif" alt="Marvin Test Solutions logo" class="exp-logo">
-                                <span class="exp-card-heading">
-                                    <strong>Quality Assurance Assistant Intern</strong>
-                                    <span class="exp-company">Marvin Test Solutions &middot; June 2023 – Aug 2023</span>
-                                </span>
-                                <svg class="exp-chevron" width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
-                            </button>
-                            <div class="exp-card-disclosure" id="exp-detail-qa">
-                                <div class="exp-card-disclosure-inner">
-                                    <ul>
-                                        <li>Cut manual data-entry errors <strong>30%</strong> by writing Python scripts that validate the Excel datasets used in QA workflows.</li>
-                                        <li>Kept test and inventory data accurate in Excel for a test-equipment manufacturer.</li>
-                                        <li>Supported HAZMAT handling and equipment calibration procedures.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </article>
-                    </li>
-                </ol>
-                </div>
-            </div>
-        </section>
-
-        <section id="projects">
-            <div class="section-inner">
-                <h2 class="section-heading reveal">Projects</h2>
+                <div class="chapter"><h2>Projects</h2><div class="chap-photo" aria-hidden="true"><span class="shutter"></span></div></div>
                 <div class="project-list">
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>
                             <span><strong>Keni</strong>A local voice agent for macOS.</span>
@@ -314,7 +126,7 @@
                             </ul>
                             <div class="project-actions">
                                 <button type="button" id="keni-demo-toggle" data-demo-toggle aria-controls="keni-demo" aria-expanded="false" hidden>Play demo</button>
-                                <a href="images/keni-demo-recruiting.gif" target="_blank" rel="noopener">Open demo GIF ↗</a>
+                                <a href="images/keni-demo-recruiting.gif" target="_blank" rel="noopener">Open demo GIF <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                             </div>
                             <p class="demo-note">Illustrative UI walkthrough followed by actual offline action-runner events with mocked external integrations.</p>
                             <div id="keni-demo" class="project-demo" style="--demo-width: 900px; --demo-ratio: 900 / 670" hidden></div>
@@ -323,19 +135,19 @@
                             </template>
                         </div>
                     </details>
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v2m4-2v2m4-2v2M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 9h2a3 3 0 0 1 0 6h-2M2 22h17"/></svg>
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M9 9v11"/></svg>
                             <span><strong>97 Studio</strong>Interactive website redesigns for independent cafés in California and Japan.</span>
                             <span class="project-date">Dec 2026</span>
                         </summary>
                         <div class="project-body">
                             <div class="project-actions">
-                                <a href="/97studio/" target="_blank" rel="noopener">Visit 97 Studio ↗</a>
+                                <a href="97studio/">Visit 97 Studio <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                             </div>
                         </div>
                     </details>
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 6l3 5 3-2v12h6V9l3 2 3-5-5-3a4 4 0 0 1-8 0z"/></svg>
                             <span><strong>myclos.et</strong>An interactive 3D clothing-size comparison prototype.</span>
@@ -350,8 +162,8 @@
                             </ul>
                             <div class="project-actions">
                                 <button type="button" data-demo-toggle aria-controls="mycloset-demo" aria-expanded="false" hidden>Play demo</button>
-                                <a href="images/mycloset-demo.gif" target="_blank" rel="noopener">Open demo GIF ↗</a>
-                                <a href="https://kkphamm.github.io/myclos.et/" target="_blank" rel="noopener">Project report ↗</a>
+                                <a href="images/mycloset-demo.gif" target="_blank" rel="noopener">Open demo GIF <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+                                <a href="https://kkphamm.github.io/myclos.et/" target="_blank" rel="noopener">Project report <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                             </div>
                             <p class="demo-note">Native app replay and size comparisons from a team research prototype. Not a physically validated fit recommendation.</p>
                             <div id="mycloset-demo" class="project-demo" style="--demo-width: 960px; --demo-ratio: 960 / 680" hidden></div>
@@ -360,7 +172,7 @@
                             </template>
                         </div>
                     </details>
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v5"/></svg>
                             <span><strong>WorldCraft</strong>Turns real scenes into playable Minecraft worlds.</span>
@@ -375,11 +187,11 @@
                             </ul>
                             <div class="project-actions">
                                 <a href="images_webp/worldcraft_demo.webp" aria-haspopup="dialog" data-preview="A reconstructed outdoor stage and trees in the Nerfstudio viewer.">View screenshot</a>
-                                <a href="https://worldcraft-org.github.io/worldcraft.github.io/" target="_blank" rel="noopener">Visit WorldCraft ↗</a>
+                                <a href="https://worldcraft-org.github.io/worldcraft.github.io/" target="_blank" rel="noopener">Visit WorldCraft <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                             </div>
                         </div>
                     </details>
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM2 9h20M6 6.5h.1m3 0h.1M8 13l2 2-2 2m5 0h3"/></svg>
                             <span><strong>Personal Portfolio Website</strong>Meet Blob, the little guy who follows your scroll.</span>
@@ -398,7 +210,7 @@
                             </div>
                         </div>
                     </details>
-                    <details class="project reveal">
+                    <details class="project">
                         <summary>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-6 4zM7 9h10M7 13h6"/></svg>
                             <span><strong>Jask</strong>Live AI feedback during interviews.</span>
@@ -412,48 +224,85 @@
                             </ul>
                             <div class="project-actions">
                                 <a href="images_webp/jask_demo.webp" aria-haspopup="dialog" data-preview="Jask’s interview screen with a coding question, live transcript and code editor.">View screenshot</a>
-                                <a href="https://devpost.com/software/jask" target="_blank" rel="noopener">View on Devpost ↗</a>
+                                <a href="https://devpost.com/software/jask" target="_blank" rel="noopener">View on Devpost <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                             </div>
                         </div>
                     </details>
                 </div>
             </div>
         </section>
-
-        <section id="contact">
-            <div class="contact-container">
-                <div class="contact-card reveal">
-                    <div class="contact-header">
-                        <h2>Contact Me</h2>
-                        <p class="contact-intro">If you are working on AI, software, or want to get some Matcha, I am always happy to connect.</p>
-                    </div>
-                    <div class="social-block">
-                        <h3>Find Me Online</h3>
-                        <div class="social-links">
-                            <a href="mailto:kennypham@berkeley.edu" class="social-link reveal">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                                <span>Email</span>
-                            </a>
-                            <a href="https://www.linkedin.com/in/kkphamm" target="_blank" class="social-link reveal">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                                <span>LinkedIn</span>
-                            </a>
-                            <a href="https://github.com/kkphamm" target="_blank" class="social-link reveal">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                                <span>GitHub</span>
-                            </a>
-                            <a href="https://www.instagram.com/kkphamm" target="_blank" class="social-link reveal">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                                <span>Instagram</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+    <section id="experience">
+      <div class="section-inner">
+        <div class="chapter"><h2>Experience</h2><div class="chap-photo" aria-hidden="true"><span class="shutter"></span></div></div>
+        <div class="jobs">
+          <details>
+            <summary><span>Investor Impact, Inc.</span><span>AI Product Development Intern · Tokyo (Hybrid)</span><span class="dates">June 2026 – Present</span><svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <ul>
+                                        <li>Built an <strong>internal tool</strong>, a bilingual (Japanese to English) platform that supports 20+ annual investor reports, with React/TypeScript interfaces and FastAPI endpoints over shared Python services.</li>
+                                        <li>Cut median chapter-rename latency <strong>23.1%</strong> (17.9s to 13.8s) on a 93-page benchmark and reduced full-record cloud reads <strong>78%</strong> (51 to 11) by reusing verified projections.</li>
+                                        <li>Prevented silent overwrites from concurrent edits with <strong>compare-and-swap writes</strong>, and closed <strong>13 authorization bypasses</strong> by re-checking page-level access before every mutation.</li>
+                                        <li>Engineered <strong>Model Context Protocol (MCP)</strong> tools and AI assistance with deterministic framework retrieval and human review; provenance matched recorded retrieval in <strong>26/26</strong> live audit questions.</li>
+                                        <li>Shipped a React/FastAPI migration with isolated release checks and guarded launch/rollback tooling, validated by <strong>713 API tests and 392 frontend tests</strong> plus typechecked API contracts.</li>
+                                        <li>Coordinated parallel AI coding agents (architect, page workspace, QA) using written file-ownership rules, a work queue, and integration contracts to avoid merge collisions.</li>
+                                    </ul>
+          </details>
+          <details>
+            <summary><span>CraveX</span><span>Internal IT Intern</span><span class="dates">February 2026 – May 2026</span><svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <ul>
+                                        <li><strong>Doubled</strong> website conversion rate by rebuilding the frontend and optimizing the Shopify store.</li>
+                                        <li>Built automated email workflows alongside the rebuild.</li>
+                                        <li>Developed and maintained the company website.</li>
+                                    </ul>
+          </details>
+          <details>
+            <summary><span>UC Berkeley EECS</span><span>Teaching Intern (CS 61A)</span><span class="dates">February 2026 – May 2026</span><svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <ul>
+                                        <li>Led weekly labs for <strong>20+ students</strong> in CS 61A, UC Berkeley's intro CS course.</li>
+                                        <li>Taught recursion, higher-order functions, SQL, concurrency, and Scheme.</li>
+                                        <li>Helped students debug assignments and understand core CS concepts.</li>
+                                    </ul>
+          </details>
+          <details>
+            <summary><span>Marvin Test Solutions</span><span>Quality Assurance Assistant Intern</span><span class="dates">June 2023 – Aug 2023</span><svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <ul>
+                                        <li>Cut manual data-entry errors <strong>30%</strong> by writing Python scripts that validate the Excel datasets used in QA workflows.</li>
+                                        <li>Kept test and inventory data accurate in Excel for a test-equipment manufacturer.</li>
+                                        <li>Supported HAZMAT handling and equipment calibration procedures.</li>
+                                    </ul>
+          </details>
+          <details>
+            <summary><span>Education</span> <svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p><strong>UC Berkeley</strong><br>B.S. in Electrical Engineering and Computer Science<br>Aug 2025 – Dec 2027 (expected)</p>
+            <p><strong>Irvine Valley College</strong><br>A.S. in Physics and Computer Science · 4.0 GPA<br>Aug 2023 – May 2025</p>
+          </details>
+          <details>
+            <summary><span>Technical skills</span> <svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <div class="filters" role="group" aria-label="Filter skills">
+              <button aria-pressed="true">All</button><button>Workflows</button><button>Models</button><button>Tooling</button><button>Stack</button>
             </div>
-        </section>
-    </main>
-
-    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <p>Multi-agent orchestration, tool and function calling, RAG with deterministic retrieval, human review</p>
+            <p>GPT-5 and GPT-4o, Claude Sonnet and Opus, Gemini 2.5 and 3 Pro</p>
+            <p>Claude Code, Codex CLI, Model Context Protocol</p>
+            <p>Python, TypeScript, React, FastAPI, Google Cloud</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="contact">
+      <div class="contact-container">
+        <div>
+          <h2>Matcha sometime?</h2>
+          <p>I’m open to software engineering and AI internships. If you’re hiring, planning a café website, or just want to talk, I’d love to hear from you.</p>
+          <a class="next" href="mailto:kennypham@berkeley.edu">Let’s chat <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <figure class="drink">
+          <img class="citrus" loading="lazy" src="courtyard/citrus.webp" alt="Tea and a citrus dessert at a window overlooking the garden" width="1320" height="990">
+          <img class="matcha" loading="lazy" src="courtyard/matcha-for-two.webp" alt="An iced matcha and a second layered latte side by side on the café counter" width="1536" height="1152">
+        </figure>
+      </div>
+    </section>
+  </main>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
         <symbol id="arrow" viewBox="0 0 24 24">
             <path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
         </symbol>
@@ -464,12 +313,12 @@
                 <h2>Have a <em>good day.</em></h2>
                 <a class="email" href="mailto:kennypham@berkeley.edu">kennypham@berkeley.edu <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </div>
-            <div id="campanile" class="art" aria-hidden="true"></div>
+            <div class="art cafe-scene" aria-hidden="true"></div>
             <nav aria-label="Portfolio">
                 <h3>Explore</h3>
                 <a href="#about">About</a>
-                <a href="#experience">Experience</a>
                 <a href="#projects">Projects</a>
+                <a href="#experience">Experience</a>
                 <a href="#contact">Contact</a>
             </nav>
             <nav aria-label="Social profiles">
@@ -478,18 +327,11 @@
                 <a href="https://github.com/kkphamm" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
                 <a href="https://www.instagram.com/kkphamm" target="_blank" rel="noopener">Instagram <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             </nav>
-            <button id="campanile-trigger" type="button" hidden aria-label="Campanile — play Blob’s secret technique and reload at the top">
-                <svg class="tower-light" viewBox="0 0 38 176" aria-hidden="true">
-                    <path d="M19 5 27 42 33 40 36 54 34 54 34 167 29 171 25 164 17 166 11 159 5 168 5 54 2 54 6 40 10 42Z"
-                          fill="#ffca4c" fill-opacity=".34" stroke="#ffed8a" stroke-width="2"/>
-                    <path d="M9 74V62 M15 74V62 M21 74V62" stroke="#fff3b5" stroke-width="3" stroke-linecap="round"/>
-                    <circle cx="16" cy="93" r="5.6" fill="#fffab9" fill-opacity=".7" stroke="#ffad19"/>
-                </svg>
-            </button>
+            <button id="campanile-trigger" type="button" hidden aria-label="Play Blob’s surprise and return to the top"></button>
         </div>
         <div class="signoff">
-            <span class="footer-copy">© <span id="copyright-year"></span> Kenny Pham. <span class="rights">All rights reserved </span>:)</span>
-            <a href="#hero-section">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <div class="footer-copy">© <span id="copyright-year"></span> Kenny Pham. <span class="rights">All rights reserved </span>:)</div>
+            <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
     </footer>
     <dialog id="screenshot" aria-labelledby="screenshot-title" closedby="any">
@@ -511,11 +353,11 @@
         <button type="button" autofocus>Skip</button>
         <button id="technique-sound" type="button" hidden>Mute</button>
     </dialog>
-    <script src="script.js?v=project-demos" defer></script>
-    <script src="vendor/blobatar/index.js"></script>
-    <script src="vendor/blobatar/expression.js"></script>
-    <script src="blob-companion.js?v=berkeley"></script>
-    <script src="campanile.js"></script>
+  <script defer src="vendor/blobatar/index.js"></script>
+  <script defer src="vendor/blobatar/expression.js"></script>
+  <script defer src="blob-companion.js"></script>
+  <script defer src="campanile.js"></script>
+  <script defer src="courtyard/portfolio.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4c2a923e79ad4164bd56944e89d08b8d"}'></script>
     <!-- End Cloudflare Web Analytics -->

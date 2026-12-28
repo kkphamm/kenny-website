@@ -1,0 +1,22 @@
+:root[data-theme=light]{
+  color-scheme:light;
+  --bg:#f5f5ed; --bg-elevated:#fffcf3; --text-primary:#233a2d;
+  --text-secondary:#5d5547; --border:#38271938; --link:#594822;
+  --blob:#b5ce79; --sign-bg:var(--text-primary); --sign-ink:var(--bg)
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#241d18; --bg-elevated:#372b22; --text-primary:#fff1dc;
+  --text-secondary:#d5c4ad; --border:#edd6aa42; --link:#cbdca0;
+  --blob:#ffba73; --sign-bg:#181310; --sign-ink:var(--text-primary)
+}
+:root{--etching:url(courtyard.webp)}
+@media(max-width:800px){:root{--etching:url(courtyard-sm.webp)}}
+:root footer .cafe-scene{
+  mix-blend-mode:multiply;filter:sepia(.25);opacity:calc(.92 - var(--remaining,0) * .42);
+  mask-image:linear-gradient(transparent,black 12%)
+}
+:root[data-theme=dark] footer .cafe-scene{
+  mix-blend-mode:screen;filter:grayscale(1) invert(1) sepia(.45);
+  opacity:calc(.8 - var(--remaining,0) * .36)
+}
