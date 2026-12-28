@@ -25,7 +25,13 @@
     let heroBootTimeout
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       root.dataset.heroPending = ''
-      heroBootTimeout = setTimeout(() => { delete root.dataset.heroPending }, 2200)
+      const recoverBoot = () => { delete root.dataset.heroPending }
+      heroBootTimeout = setTimeout(recoverBoot, 8000)
+      document.addEventListener('DOMContentLoaded', () => {
+        if (heroBootTimeout === undefined) return
+        clearTimeout(heroBootTimeout)
+        recoverBoot()
+      }, {once:true})
     }
     history.scrollRestoration = 'manual'
   </script>
@@ -371,8 +377,8 @@
   <script defer src="vendor/blobatar/index.js"></script>
   <script defer src="vendor/blobatar/expression.js"></script>
   <script defer src="blob-companion.js"></script>
-  <script defer src="campanile.js"></script>
-  <script defer src="courtyard/portfolio.js"></script>
+  <script defer src="campanile.js?v=2"></script>
+  <script defer src="courtyard/portfolio.js?v=2"></script>
     <!-- Cloudflare Web Analytics -->
     <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4c2a923e79ad4164bd56944e89d08b8d"}'></script>
     <!-- End Cloudflare Web Analytics -->

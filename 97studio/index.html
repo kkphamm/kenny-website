@@ -7,7 +7,7 @@
 <meta name="description" content="Explore café website concepts by Kenny Pham, from Kyoto and Tokyo to California. Compare mobile and desktop designs and try each site.">
 <link rel="canonical" href="https://kennypham.tech/97studio/">
 <link rel="stylesheet" href="../courtyard/theme.css">
-<link rel="icon" type="image/svg+xml" href="media/blob-matcha.svg">
+<link rel="icon" href="../images_webp/bonsai.webp">
 <title>97 Studio — Café websites by Kenny Pham</title>
 <script>try{if(sessionStorage.getItem('kenny-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <style>
@@ -38,8 +38,8 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
 #theme:hover{background:var(--wash)}
 [data-theme=light] .sun,[data-theme=dark] .moon{display:none}
 .blob{position:relative;isolation:isolate;width:clamp(50px,4.6vw,68px);min-width:44px;min-height:44px;touch-action:manipulation;line-height:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
-.blob::before{content:"";position:absolute;z-index:-1;left:47%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-53%);background:url(../courtyard/blob-flight/idle-light.webp) center/contain no-repeat;pointer-events:none}
-[data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/idle-dark.webp)}
+.blob::before{content:"";position:absolute;z-index:-1;left:47%;top:50%;width:120%;aspect-ratio:1;transform:translate(-50%,-53%);background:url(../courtyard/blob-flight/idle-light.webp?v=2) center/contain no-repeat;pointer-events:none}
+[data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/idle-dark.webp?v=2)}
 .blob svg{display:block;width:100%;overflow:visible;transform:rotate(5deg);pointer-events:none}
 .bowl{transform-origin:69px 66px}
 .rim{transform-origin:20px 14px}
@@ -56,8 +56,8 @@ nav a:not(.contact):hover,.foot a:hover,.compare:hover,#review button:hover,.ind
 }
 @keyframes tilt{0%,28%,77%,100%{transform:none}46%,61%{transform:scaleY(.35)}}
 @media(prefers-reduced-motion:reduce){
- .blob::before{background-image:url(../courtyard/blob-flight/rest-light.webp)}
- [data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/rest-dark.webp)}
+ .blob::before{background-image:url(../courtyard/blob-flight/rest-light.webp?v=2)}
+ [data-theme=dark] .blob::before{background-image:url(../courtyard/blob-flight/rest-dark.webp?v=2)}
  .blob.sipping *{animation:none!important}
  .sipping .bowl{transform:translate(-17px,-10px) rotate(-7deg)}
  .sipping .rim{transform:scaleY(.45)}

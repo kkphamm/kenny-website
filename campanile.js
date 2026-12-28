@@ -9,7 +9,8 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const clayzoBlob = new Image();
-    const clayzoBlobSrc = new URL('courtyard/blob-flight/gojo.webp', document.currentScript.src);
+    const scriptUrl = new URL(document.currentScript.src);
+    const clayzoBlobSrc = new URL(`courtyard/blob-flight/gojo.webp${scriptUrl.search}`, scriptUrl);
     const loadClayzoBlob = () => { if (!clayzoBlob.src) clayzoBlob.src = clayzoBlobSrc; };
 
     const blue = '#168aff', red = '#ff2149', purple = '#a152ff';

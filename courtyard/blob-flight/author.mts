@@ -73,9 +73,9 @@ const footerPose = {
 writeFileSync(join(output, "footer-depth.json"), JSON.stringify(footerOrbit.slice(0, footerFrames).map(({ position }) => position.z > 0)));
 
 const palettes = {
-  light: { coat: "#a4bc7d", tip: "#f3f9da", root: "#748952", cheek: "#dda595", key: "#fff5eb", rim: "#e6f7da", eye: "#282525" },
-  dark: { coat: "#ce905a", tip: "#ffe5bd", root: "#915a36", cheek: "#eb9b83", key: "#ffead7", rim: "#ffdbad", eye: "#342426" },
-  gojo: { coat: "#fcfcff", tip: "#ffffff", root: "#c7c9d1", cheek: "#e6a6b8", key: "#fffdfd", rim: "#f7fbff", eye: "#172235" },
+  light: { coat: "#a4bc7d", tip: "#f3f9da", root: "#748952", key: "#fff5eb", rim: "#e6f7da", eye: "#282525" },
+  dark: { coat: "#ce905a", tip: "#ffe5bd", root: "#915a36", key: "#ffead7", rim: "#ffdbad", eye: "#342426" },
+  gojo: { coat: "#fcfcff", tip: "#ffffff", root: "#c7c9d1", key: "#fffdfd", rim: "#f7fbff", eye: "#172235" },
 };
 
 for (const [theme, p] of Object.entries(palettes)) {
@@ -93,8 +93,6 @@ for (const [theme, p] of Object.entries(palettes)) {
       { id: "body-pivot", geometry: { type: "group" }, transform: pose },
       { id: "round-coat", parentId: "body-pivot", geometry: { type: "blob", resolution: 80, parts: [
         { shape: "ellipsoid", radius: v(0.79, 0.754, 0.73), position: v(0, 0, 0) },
-        { shape: "ellipsoid", radius: v(0.16, 0.112, 0.13), position: v(-0.40, -0.15, 0.62), mode: "paint", color: p.cheek, blend: 0.135 },
-        { shape: "ellipsoid", radius: v(0.16, 0.112, 0.13), position: v(0.40, -0.15, 0.62), mode: "paint", color: p.cheek, blend: 0.135 },
       ] }, material: { ...fluff, roughness: 0.71, sheen: 0.45, sheenColor: p.tip,
         pattern: { type: "noise", color: p.tip, scale: 60, bump: 0.072 },
         sparkle: { amount: 24, size: 0.013, density: 0.23 },

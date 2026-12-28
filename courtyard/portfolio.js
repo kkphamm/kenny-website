@@ -176,12 +176,13 @@
   }
 
   const lobby = one('.lobby')
-  const blobAssets = new URL('blob-flight/', document.currentScript.src)
+  const scriptUrl = new URL(document.currentScript.src)
+  const blobAsset = file => new URL(`blob-flight/${file}${scriptUrl.search}`, scriptUrl)
   function loadBlobImage(file, priority = 'auto') {
     const image = new Image()
     image.alt = ''
     image.fetchPriority = priority
-    image.src = new URL(file, blobAssets)
+    image.src = blobAsset(file)
     return image.decode().then(() => image)
   }
   const posters = Object.fromEntries(['light', 'dark'].map(theme => [theme, loadBlobImage(`rest-${theme}.webp`).then(image => {
@@ -223,7 +224,7 @@
     footerContext ??= footerCanvas.getContext('2d')
     if (!footerContext) return
     const theme = root.dataset.theme
-    footerPath ??= fetch(new URL('footer-path.json', blobAssets)).then(response => {
+    footerPath ??= fetch(blobAsset('footer-path.json')).then(response => {
       if (!response.ok) throw new Error('Footer flight path unavailable')
       return response.json()
     })
@@ -280,6 +281,7 @@
       syncFooterFlight()
     }
     clearTimeout(heroBootTimeout)
+    heroBootTimeout = undefined
     if (!('heroPending' in root.dataset) || !context || !motion.matches || scrollY || document.hidden) {
       reveal()
       return
@@ -317,7 +319,7 @@
       request = requestAnimationFrame(tick)
     })
 
-    const path = fetch(new URL('path.json', blobAssets), {signal:signal.signal}).then(response => {
+    const path = fetch(blobAsset('path.json'), {signal:signal.signal}).then(response => {
       if (!response.ok) throw new Error('Blob path unavailable')
       return response.json()
     })
