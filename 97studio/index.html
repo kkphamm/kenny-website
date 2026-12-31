@@ -199,6 +199,8 @@ dialog{width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:
  #variants button{width:32px}
 }
 @media(max-width:385px){
+ #pages button{width:30px}
+ #pages button::before{width:23px}
  #sizes svg{display:none}
  #sizes button{padding:0 7px}
  .controls{padding:8px;gap:6px}
@@ -377,7 +379,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
 </main>
 <div class="legend">
  <p>All sites shown are unofficial design concepts.</p>
- <div id="pages" role="group" aria-label="Project pairs"></div>
+ <div id="pages" role="group" aria-label="Showcase pages"></div>
  <a class="index-link" href="#index"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Project index</a>
 </div>
 </div>
@@ -438,6 +440,7 @@ const media={
 
 function mount(f,k,i){f.src="concepts/"+k+"-"+i+".html"}
 const projects=[
+ ['saero','Säero Coffee','Los Angeles, California','A',false],
  ['hoen','HŌEN','Tōfukuji, Kyoto','A',false],
  ['sfumato','SFUMATO','Asakusa, Tokyo','A',false],
  ['mono','CAFE:MONOCHROME','Shibuya, Tokyo','ABCD',true],
@@ -526,7 +529,7 @@ function selectPage(i,dir=i-current){
 }
 for(let i=0;i<projects.length;i+=2){
  const b=document.createElement('button');
- b.setAttribute('aria-label',projects[i][1]+' and '+projects[i+1][1]);
+ b.setAttribute('aria-label',projects.slice(i,i+2).map(p=>p[1]).join(' and '));
  b.onclick=()=>selectPage(i/2);
  pages.append(b)
 }
@@ -658,6 +661,9 @@ function changeView(phone){
 $('desk').onclick=()=>changeView(false);
 $('phone').onclick=()=>changeView(true);
 $('close').onclick=()=>demo.close();
+addEventListener('message',e=>{
+ if(e.source===$('live').contentWindow&&e.data==='close-saero-preview'&&demo.open&&project[0]==='saero')demo.close()
+});
 demo.onclose=()=>{if(demo.open)return;movie=false;stopFilm();$('live').removeAttribute('src')};
 quiet.onchange=()=>{if(quiet.matches&&demo.open&&compare)slide(48)};
 </script>
